@@ -231,81 +231,75 @@
             <audio id="finalVoicePlayer" class="hidden"></audio>
         </section>
 
-    <!-- CERTIFICADO OFICIAL DEL AMOR (AJUSTE FINAL Y DEFINITIVO) -->
-<section id="printableCertificado" class="bg-burgundy-900/50 backdrop-blur-lg border border-rose-500/20 rounded-3xl p-5 shadow-2xl space-y-4 text-center">
-    <h3 class="text-base font-bold text-rose-100 flex items-center justify-center gap-2">
-        <i class="fas fa-award text-gold-400"></i> Certificado Oficial del Amor
-    </h3>
+        <!-- CERTIFICADO OFICIAL DEL AMOR (AJUSTE FINAL Y DEFINITIVO) -->
+        <section id="printableCertificado" class="bg-burgundy-900/50 backdrop-blur-lg border border-rose-500/20 rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+            <h3 class="text-base font-bold text-rose-100 flex items-center justify-center gap-2">
+                <i class="fas fa-award text-gold-400"></i> Certificado Oficial del Amor
+            </h3>
 
-    <div class="relative w-full max-w-[340px] mx-auto rounded-2xl shadow-2xl overflow-hidden aspect-[912/1168] bg-cover bg-center" style="background-image: url('basefoto.jpg');">
-        
-        <!-- Marca de agua de prueba -->
-        <div id="marcaAguaPrueba" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-35 rotate-[-25deg] z-50">
-            <span class="text-3xl font-black uppercase tracking-wider text-[#700f1f] bg-amber-100/40 border-8 border-[#700f1f] px-6 py-4 rounded-2xl shadow-2xl">Versión de Prueba</span>
-        </div>
+            <div class="relative w-full max-w-[340px] mx-auto rounded-2xl shadow-2xl overflow-hidden aspect-[912/1168] bg-cover bg-center" style="background-image: url('basefoto.jpg');">
+                
+                <!-- Marca de agua de prueba -->
+                <div id="marcaAguaPrueba" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-35 rotate-[-25deg] z-50">
+                    <span class="text-3xl font-black uppercase tracking-wider text-[#700f1f] bg-amber-100/40 border-8 border-[#700f1f] px-6 py-4 rounded-2xl shadow-2xl">Versión de Prueba</span>
+                </div>
 
-        <div class="absolute inset-0 z-10 select-none">
-            
-            <!-- 1. Nombres de pareja (¡Perfectos!) -->
-            <div class="absolute w-full text-center" style="top: 36.5%;">
-                <h2 class="text-2xl font-cursive font-bold text-[#3B0A11] drop-shadow-sm" id="certNombres">Nombres</h2>
-            </div>
+                <div class="absolute inset-0 z-10 select-none">
+                    
+                    <!-- 1. Nombres de pareja (¡Perfectos!) -->
+                    <div class="absolute w-full text-center" style="top: 36.5%;">
+                        <h2 class="text-2xl font-cursive font-bold text-[#3B0A11] drop-shadow-sm" id="certNombres">Nombres</h2>
+                    </div>
 
-            <!-- 2. Fecha de relación (+2 espacios adelante: left de 57% a 59%) -->
-            <div class="absolute" style="top: 50.3%; left: 59%;">
-                <span class="text-[10.5px] font-semibold text-rose-950 whitespace-nowrap" id="certFecha">Fecha</span>
-            </div>
+                    <!-- 2. Fecha de relación (+2 espacios adelante: left de 57% a 59%) -->
+                    <div class="absolute" style="top: 50.3%; left: 59%;">
+                        <span class="text-[10.5px] font-semibold text-rose-950 whitespace-nowrap" id="certFecha">Fecha</span>
+                    </div>
 
-            <!-- 3. Contadores (Bajados un poco: top de 61.5% a 62.2%) -->
-            <div class="absolute w-full" style="top: 62.2%;">
-                <div class="grid grid-cols-6 gap-0 max-w-[276px] mx-auto text-center">
-                    <!-- Años: sin cambios (-6px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: -6px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certAnos">0</span>
+                    <!-- 3. Contadores (Bajados un poco: top de 61.5% a 62.2%) -->
+                    <div class="absolute w-full" style="top: 62.2%;">
+                        <div class="grid grid-cols-6 gap-0 max-w-[276px] mx-auto text-center">
+                            <div class="flex items-center justify-center" style="position: relative; left: -6px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certAnos">0</span>
+                            </div>
+                            <div class="flex items-center justify-center" style="position: relative; left: -5px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certMeses">0</span>
+                            </div>
+                            <div class="flex items-center justify-center" style="position: relative; left: -3px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certDias">0</span>
+                            </div>
+                            <div class="flex items-center justify-center" style="position: relative; left: 2px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certHoras">0</span>
+                            </div>
+                            <div class="flex items-center justify-center" style="position: relative; left: 4px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certMinutos">0</span>
+                            </div>
+                            <div class="flex items-center justify-center" style="position: relative; left: 6px;">
+                                <span class="text-[10px] font-bold text-gray-900" id="certSegundos">0</span>
+                            </div>
+                        </div>
                     </div>
-                    <!-- Meses: sin cambios (-5px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: -5px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certMeses">0</span>
+
+                    <!-- 4. Folio único (Un poco más abajo: top de 69.5% a 70.3%) -->
+                    <div class="absolute" style="top: 70.3%; left: 61%;">
+                        <span class="text-[10px] font-mono font-bold text-rose-950 tracking-wider whitespace-nowrap" id="certFolio">DDQR-OFICIAL</span>
                     </div>
-                    <!-- Días: sin cambios (-3px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: -3px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certDias">0</span>
+
+                    <!-- 5. Fecha de expedición (+1 espacio adelante con left/right y +1 interlineado con pt-1.5) -->
+                    <div class="absolute text-center" style="top: 77.5%; left: 36.5%; right: 26.5%;">
+                        <div class="text-[7.5px] text-gray-800 italic leading-normal">
+                            <p>Contando hasta su emisión el día</p>
+                            <p class="font-semibold text-gray-900 pt-1.5" id="certEmisionFecha">Fecha Hoy</p>
+                        </div>
                     </div>
-                    <!-- Horas: +1 espacio adelante (-1px -> +2px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: 2px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certHoras">0</span>
-                    </div>
-                    <!-- Minutos: +1 espacio adelante (1px -> 4px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: 4px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certMinutos">0</span>
-                    </div>
-                    <!-- Segundos: +1 espacio adelante (3px -> 6px) -->
-                    <div class="flex items-center justify-center" style="position: relative; left: 6px;">
-                        <span class="text-[10px] font-bold text-gray-900" id="certSegundos">0</span>
-                    </div>
+
                 </div>
             </div>
 
-            <!-- 4. Folio único (Un poco más abajo: top de 69.5% a 70.3%) -->
-            <div class="absolute" style="top: 70.3%; left: 61%;">
-                <span class="text-[10px] font-mono font-bold text-rose-950 tracking-wider whitespace-nowrap" id="certFolio">DDQR-OFICIAL</span>
-            </div>
-
-            <!-- 5. Fecha de expedición (+1 espacio adelante con left/right y +1 interlineado con pt-1.5) -->
-            <div class="absolute text-center" style="top: 77.5%; left: 36.5%; right: 26.5%;">
-                <div class="text-[7.5px] text-gray-800 italic leading-normal">
-                    <p>Contando hasta su emisión el día</p>
-                    <p class="font-semibold text-gray-900 pt-1.5" id="certEmisionFecha">Fecha Hoy</p>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <p class="text-[11px] text-rose-300/80 italic pt-1">
-        📸 Tómale una captura de pantalla a este certificado para guardarlo en tu galería.
-    </p>
-</section>
+            <p class="text-[11px] text-rose-300/80 italic pt-1">
+                📸 Tómale una captura de pantalla a este certificado para guardarlo en tu galería.
+            </p>
+        </section>
         
         <!-- CONTADOR DE TIEMPO ESTÉTICO -->
         <section id="loveCounterSection" class="hidden bg-burgundy-900/80 backdrop-blur-xl border border-rose-500/30 rounded-3xl p-5 shadow-2xl space-y-4 text-center">
@@ -344,6 +338,14 @@
                 Y cada segundo contigo se siente como el primero. 😍
             </p>
         </section>
+
+        <!-- BOTÓN DISCRETO HACIA LA APP PRINCIPAL -->
+        <div class="pt-2 pb-4 flex justify-center">
+            <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy-950/85 border border-rose-300/25 text-xs font-medium text-rose-200/90 hover:border-rose-300/50 hover:text-rose-100 transition-colors shadow-lg">
+                <span>💌</span>
+                <span>Crea tu detalle aquí</span>
+            </a>
+        </div>
     </main>
 
     <script>
@@ -363,7 +365,6 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let photosArray = [], currentSlide = 0, totalSlides = 1, proyectoGlobalData = null, countdownInterval = null;
-        let mainAudioPlaying = false;
         const urlParams = new URLSearchParams(window.location.search);
         const docId = urlParams.get('id');
 
@@ -674,9 +675,29 @@
 
         const bgMusic = document.getElementById('bgMusic');
         let isMusicPlaying = false;
+        let heartMusicTriggered = false;
+
+        function sincronizarEstadoAudio(reproduciendo) {
+            isMusicPlaying = reproduciendo;
+            const icon = document.getElementById('playIcon');
+            const status = document.getElementById('musicStatus');
+            if (icon) {
+                icon.className = reproduciendo ? 'fas fa-pause text-xs' : 'fas fa-play text-xs ml-0.5';
+            }
+            if (status) {
+                status.innerText = reproduciendo ? 'Reproduciendo ❤️' : 'Pausado';
+            }
+        }
+
         function toggleAudio() {
-            if (isMusicPlaying) bgMusic.pause(); else bgMusic.play();
-            isMusicPlaying = !isMusicPlaying;
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                sincronizarEstadoAudio(false);
+            } else {
+                bgMusic.play().then(() => {
+                    sincronizarEstadoAudio(true);
+                }).catch(() => {});
+            }
         }
         function adjustVolume(val) { bgMusic.volume = val; }
 
@@ -686,6 +707,15 @@
                 heartClicks++;
                 document.getElementById('heartFill').style.height = `${heartClicks * 10}%`;
                 document.getElementById('clickCounter').innerText = `${heartClicks} / 10`;
+
+                if (!heartMusicTriggered && !isMusicPlaying) {
+                    heartMusicTriggered = true;
+                    bgMusic.play().then(() => {
+                        sincronizarEstadoAudio(true);
+                    }).catch(() => {
+                        heartMusicTriggered = false;
+                    });
+                }
                 
                 if (heartClicks === 10) {
                     if (typeof confetti === 'function') confetti();
