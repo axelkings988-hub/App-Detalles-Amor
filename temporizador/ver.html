@@ -242,6 +242,7 @@
             border-radius: 1rem;
             cursor: pointer;
             z-index: 10;
+            transition: opacity 0.35s ease;
         }
 
         /* Alerta de últimos 10 segundos en rojo */
@@ -847,16 +848,29 @@
             
             if(data.tipoSorpresa === 'audio') {
                 container.innerHTML = `
-                    <div class="tarjeta-revelacion p-4 rounded-3xl">
-                        <p class="text-xs mb-3 font-extrabold text-amber-300">🎵 Nota de Voz Recibida</p>
-                        <audio controls class="w-full shadow-lg rounded-xl"><source src="${data.contenidoSorpresa}" type="audio/mp3">Tu navegador no soporta audio.</audio>
+                    <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
+                        <p class="text-xs font-extrabold text-amber-300">🎵 Nota de Voz Recibida</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca para desbloquear tu audio ✨</p>
+                        <div class="scratch-container relative w-full h-20 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/80 flex items-center justify-center px-3">
+                            <audio id="audioSorpresa" controls class="w-full shadow-lg rounded-xl z-0">
+                                <source src="${data.contenidoSorpresa}" type="audio/mp3">
+                                Tu navegador no soporta audio.
+                            </audio>
+                            <canvas id="scratchAudioCanvas" class="scratch-canvas"></canvas>
+                        </div>
                     </div>`;
+                setTimeout(() => initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨'), 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
-                    <div class="tarjeta-revelacion p-3 rounded-3xl w-full">
-                        <p class="text-xs mb-2 font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
-                        <img src="${data.contenidoSorpresa}" class="w-full max-h-[75vh] object-contain rounded-2xl mx-auto block border border-slate-300/35 shadow-xl">
+                    <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2.5">
+                        <p class="text-xs font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca la imagen con tu dedo para descubrirla ✨</p>
+                        <div class="scratch-container relative w-full min-h-[14rem] rounded-2xl overflow-hidden border border-slate-300/35 shadow-xl bg-black/80 flex items-center justify-center">
+                            <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full max-h-[65vh] object-contain rounded-2xl mx-auto block z-0">
+                            <canvas id="scratchFotoCanvas" class="scratch-canvas"></canvas>
+                        </div>
                     </div>`;
+                setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨'), 120);
             } else if(data.tipoSorpresa === 'cupon') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
@@ -876,41 +890,71 @@
                     </div>
                 `;
 
-                setTimeout(initScratchCard, 100);
+                setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨'), 100);
             }
 
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
 
-        function initScratchCard() {
-            const canvas = document.getElementById('scratchCanvas');
+        function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨') {
+            const canvas = document.getElementById(canvasId);
             if(!canvas) return;
             const ctx = canvas.getContext('2d');
             const parent = canvas.parentElement;
 
-            canvas.width = parent.offsetWidth;
-            canvas.height = parent.offsetHeight;
+            const width = parent.offsetWidth || 300;
+            const height = parent.offsetHeight || 120;
+            canvas.width = width;
+            canvas.height = height;
 
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            const grad = ctx.createLinearGradient(0, 0, width, height);
             grad.addColorStop(0, '#F59E0B');
             grad.addColorStop(0.5, '#FCD34D');
             grad.addColorStop(1, '#D97706');
             ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, width, height);
 
             ctx.fillStyle = '#78350F';
-            ctx.font = 'bold 15px Plus Jakarta Sans, sans-serif';
+            const tamFuente = Math.max(12, Math.min(15, Math.floor(width / 22)));
+            ctx.font = `bold ${tamFuente}px Plus Jakarta Sans, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('✨ RASCA AQUÍ CON TU DEDO ✨', canvas.width / 2, canvas.height / 2);
+            ctx.fillText(textoCapa, width / 2, height / 2);
 
             let isDrawing = false;
+            let desbloqueado = false;
+
+            function comprobarPorcentajeRascado() {
+                if (desbloqueado) return;
+                const sampleStep = 10;
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                let totalMuestras = 0;
+                let transparentes = 0;
+
+                for (let y = 0; y < canvas.height; y += sampleStep) {
+                    for (let x = 0; x < canvas.width; x += sampleStep) {
+                        const idx = (y * canvas.width + x) * 4 + 3;
+                        totalMuestras++;
+                        if (imgData[idx] < 128) transparentes++;
+                    }
+                }
+
+                if (totalMuestras > 0 && (transparentes / totalMuestras) >= 0.45) {
+                    desbloqueado = true;
+                    canvas.style.opacity = '0';
+                    canvas.style.pointerEvents = 'none';
+                    setTimeout(() => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    }, 350);
+                }
+            }
 
             function scratch(x, y) {
                 ctx.globalCompositeOperation = 'destination-out';
                 ctx.beginPath();
-                ctx.arc(x, y, 22, 0, Math.PI * 2, false);
+                ctx.arc(x, y, 24, 0, Math.PI * 2, false);
                 ctx.fill();
+                comprobarPorcentajeRascado();
             }
 
             function getPos(e) {
