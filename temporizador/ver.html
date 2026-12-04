@@ -353,6 +353,7 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
+        const LIMITE_AUDIO_SEGUNDOS = 13;
         let datosGlobales = {};
         let animacionCumple3DId = null;
 
@@ -816,6 +817,29 @@
             });
         }
 
+        function configurarLimiteAudio(audioEl, maxSegundos = LIMITE_AUDIO_SEGUNDOS) {
+            if (!audioEl) return;
+
+            audioEl.addEventListener('timeupdate', () => {
+                if (audioEl.currentTime >= maxSegundos) {
+                    audioEl.pause();
+                    audioEl.currentTime = maxSegundos;
+                }
+            });
+
+            audioEl.addEventListener('play', () => {
+                if (audioEl.currentTime >= maxSegundos) {
+                    audioEl.currentTime = 0;
+                }
+            });
+
+            audioEl.addEventListener('seeking', () => {
+                if (audioEl.currentTime > maxSegundos) {
+                    audioEl.currentTime = maxSegundos;
+                }
+            });
+        }
+
         function revelarRegalo(data) {
             const lienzo = document.getElementById('lienzoLuzFluida');
             if (lienzo) lienzo.classList.add('hidden');
@@ -849,7 +873,7 @@
             if(data.tipoSorpresa === 'audio') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
-                        <p class="text-xs font-extrabold text-amber-300">🎵 Nota de Voz Recibida</p>
+                        <p class="text-xs font-extrabold text-amber-300">🎵 Nota de Voz Recibida (Máx. ${LIMITE_AUDIO_SEGUNDOS}s)</p>
                         <p class="text-[11px] text-slate-200 italic">✨ Rasca para desbloquear tu audio ✨</p>
                         <div class="scratch-container relative w-full h-20 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/80 flex items-center justify-center px-3">
                             <audio id="audioSorpresa" controls class="w-full shadow-lg rounded-xl z-0">
@@ -859,7 +883,10 @@
                             <canvas id="scratchAudioCanvas" class="scratch-canvas"></canvas>
                         </div>
                     </div>`;
-                setTimeout(() => initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨'), 100);
+                setTimeout(() => {
+                    configurarLimiteAudio(document.getElementById('audioSorpresa'), LIMITE_AUDIO_SEGUNDOS);
+                    initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨');
+                }, 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2.5">
