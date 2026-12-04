@@ -159,12 +159,12 @@
                 <div class="space-y-2 bg-amber-900/40 p-3 rounded-2xl border border-amber-500/20">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="tipoSorpresa" value="audio" checked onchange="toggleSorpresa('audio')">
-                        <span>🎵 Grabar Nota de Voz (Máx. 20s)</span>
+                        <span>🎵 Grabar Nota de Voz (Máx. 13s)</span>
                     </label>
                     <div id="audioSection" class="space-y-2">
                         <div class="flex gap-2">
                             <button type="button" id="btnGrabar" onclick="iniciarGrabacion()" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 shadow">
-                                <i class="fas fa-microphone"></i> Grabar (<span id="timerGrabacion">20</span>s)
+                                <i class="fas fa-microphone"></i> Grabar (<span id="timerGrabacion">13</span>s)
                             </button>
                             <button type="button" id="btnDetener" onclick="detenerGrabacion()" class="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-xl shadow" disabled>
                                 <i class="fas fa-stop"></i> Detener
@@ -297,6 +297,7 @@
         const db = firebase.firestore();
 
         const CODIGO_MAESTRO_SECRETO = "REAF940906SW8";
+        const DURACION_MAX_AUDIO = 13;
         let proyectoActualId = localStorage.getItem("ultimoTemporizadorId") || null;
 
         const gifsRegalos = {
@@ -316,6 +317,7 @@
         window.addEventListener('DOMContentLoaded', async () => {
             renderizarProyectosGuardados();
             actualizarContadorLetras();
+            configurarLimitePreviewAudio();
 
             const urlParams = new URLSearchParams(window.location.search);
             const collectionId = urlParams.get('collection_id') || urlParams.get('payment_id');
@@ -331,6 +333,17 @@
                 } catch(e) {}
             }
         });
+
+        function configurarLimitePreviewAudio() {
+            const preview = document.getElementById('audioPreview');
+            if (!preview) return;
+            preview.addEventListener('timeupdate', () => {
+                if (preview.currentTime >= DURACION_MAX_AUDIO) {
+                    preview.pause();
+                    preview.currentTime = DURACION_MAX_AUDIO;
+                }
+            });
+        }
 
         function detenerMiniaturaCumple3D() {
             if (miniaturaCumpleAnimId) {
@@ -496,6 +509,7 @@
                 audioBase64 = "";
                 fotoBase64 = "";
                 proyectoActualId = null;
+                document.getElementById('timerGrabacion').innerText = DURACION_MAX_AUDIO;
                 document.getElementById('audioPreview').classList.add('hidden');
                 actualizarVistaPreviaRegalo();
                 actualizarContadorLetras();
@@ -628,11 +642,11 @@
                 document.getElementById('btnGrabar').classList.add('opacity-50');
                 document.getElementById('btnDetener').disabled = false;
 
-                let timeLeft = 20;
+                let timeLeft = DURACION_MAX_AUDIO;
                 document.getElementById('timerGrabacion').innerText = timeLeft;
                 timerGrabacionInterval = setInterval(() => {
                     timeLeft--;
-                    document.getElementById('timerGrabacion').innerText = timeLeft;
+                    document.getElementById('timerGrabacion').innerText = Math.max(0, timeLeft);
                     if(timeLeft <= 0) detenerGrabacion();
                 }, 1000);
             } catch(e) {
@@ -649,7 +663,7 @@
             document.getElementById('btnGrabar').disabled = false;
             document.getElementById('btnGrabar').classList.remove('opacity-50');
             document.getElementById('btnDetener').disabled = true;
-            document.getElementById('timerGrabacion').innerText = "20";
+            document.getElementById('timerGrabacion').innerText = DURACION_MAX_AUDIO;
         }
 
         async function guardarTemporizador() {
