@@ -42,6 +42,23 @@
             100% { transform: translateY(110vh) translateX(20px); }
         }
         .tree-glow { filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.4)); }
+
+        .create-tree-pill {
+            background: rgba(20, 56, 36, 0.72);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .create-tree-pill:hover {
+            transform: translateY(-1px);
+            background: rgba(28, 72, 46, 0.85);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .create-tree-pill.revealed-pill {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(16, 63, 38, 0.82) 100%);
+            border: 1px solid rgba(253, 224, 71, 0.85);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.48), 0 0 8px rgba(253, 224, 71, 0.25);
+        }
         
         .sphere-ornament {
             border-radius: 50%;
@@ -134,9 +151,9 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-between">
-            <a href="index.html" class="px-3 py-1.5 bg-christmas-900/80 border border-emerald-500/30 rounded-xl text-xs text-gold-400 font-semibold flex items-center gap-1.5 hover:bg-christmas-950 transition-colors">
-                <i class="fas fa-arrow-left"></i> Volver
+        <div id="topBarControls" class="flex items-center justify-between">
+            <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" id="createTreeBtn" class="create-tree-pill rounded-full px-3.5 py-1.5 text-xs text-amber-300 font-semibold flex items-center gap-1.5 backdrop-blur-md">
+                🎄 Crea tu árbol
             </a>
             <button onclick="togglePreviewMode()" id="previewBtn" class="text-[10px] bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-500/40 px-3 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
                 <i class="fas fa-eye"></i> Previsualizar Temporizador
@@ -631,6 +648,21 @@
             }
         }
 
+        function actualizarBarraSuperior(esRevelado) {
+            const createPill = document.getElementById('createTreeBtn');
+            const previewBtn = document.getElementById('previewBtn');
+
+            if (!createPill || !previewBtn) return;
+
+            if (esRevelado) {
+                createPill.classList.add('revealed-pill');
+                previewBtn.classList.add('hidden');
+            } else {
+                createPill.classList.remove('revealed-pill');
+                previewBtn.classList.remove('hidden');
+            }
+        }
+
         function verificarEstadoPagadoYFecha() {
             const paywallOverlay = document.getElementById('paywallOverlay');
             const now = new Date();
@@ -641,20 +673,24 @@
                 if (realUnlocked) {
                     paywallOverlay.classList.add('hidden');
                     isChristmasUnlocked = true;
+                    actualizarBarraSuperior(true);
                     triggerMagicGlow();
                     autoPlayOnUnlock();
                 } else {
                     paywallOverlay.classList.add('hidden');
                     isChristmasUnlocked = false;
+                    actualizarBarraSuperior(false);
                     startCountdown(targetUnlockDate);
                 }
             } else if (treeData.pagado === true) {
                 paywallOverlay.classList.add('hidden');
                 isChristmasUnlocked = false;
+                actualizarBarraSuperior(false);
                 startCountdown(targetUnlockDate);
             } else {
                 paywallOverlay.classList.remove('hidden');
                 isChristmasUnlocked = false;
+                actualizarBarraSuperior(false);
                 startCountdown(targetUnlockDate);
             }
             renderNeonLights();
@@ -784,7 +820,7 @@
         }
 
         function triggerMagicGlow() {
-            document.getElementById('countdownBox').innerHTML = `<i class="fas fa-gift text-xs"></i> ¡Árbol Activado y Revelado ✨`;
+            document.getElementById('countdownBox').innerHTML = `<i class="fas fa-gift text-xs"></i> ¡Árbol Activado y Revelado! ✨`;
             document.getElementById('treeSvgElement').classList.add('animate-pulse');
             document.getElementById('topStar').classList.add('text-white', 'scale-125');
             document.getElementById('treeStatusHint').innerText = "✨ ¡Listo para abrir las esferas!";
