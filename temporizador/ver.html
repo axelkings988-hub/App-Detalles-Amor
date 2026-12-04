@@ -18,11 +18,11 @@
     <style>
         /* Estilo de Letrero LED Comercial en formato cápsula/píldora */
         .led-panel {
-            background-color: #05070c;
+            background-color: rgba(5, 7, 12, 0.92);
             background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.4px, transparent 0);
             background-size: 4px 4px;
-            border: 1.5px solid rgba(203, 213, 225, 0.35);
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 10px 25px rgba(0, 0, 0, 0.45);
+            border: 1.5px solid rgba(203, 213, 225, 0.42);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 10px 25px rgba(0, 0, 0, 0.42);
             font-family: 'Orbitron', sans-serif;
         }
 
@@ -51,16 +51,33 @@
             font-size: 21px;
             font-weight: 700;
             color: #F8FAFC;
-            text-shadow: none;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
         }
 
-        /* Tarjetas contenedoras con borde nítido y contraste frente al fondo */
+        /* Tarjetas contenedoras con mayor transparencia y borde nítido frente al fondo */
         .tarjeta-revelacion {
-            background-color: rgba(9, 13, 22, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(226, 232, 240, 0.32);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+            background-color: rgba(9, 13, 22, 0.56);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(241, 245, 249, 0.42);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Cuadro morado con borde blanco debajo del banner LED */
+        .cta-dilo-qrazon {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.88), rgba(109, 40, 217, 0.92));
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 10px 24px rgba(76, 29, 149, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .cta-dilo-qrazon:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 12px 28px rgba(147, 51, 234, 0.6);
+        }
+
+        .cta-dilo-qrazon:active {
+            transform: scale(0.97);
         }
 
         /* Animación de rotación para el candado */
@@ -219,7 +236,7 @@
 
         /* Fondo para la Edición Romántica con máximo brillo del GIF */
         .bg-pareja-revelado {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.30), rgba(0, 0, 0, 0.20)), url('./gif-besos-de-amor.gif') !important;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.18)), url('./gif-besos-de-amor.gif') !important;
             background-size: cover !important;
             background-position: center !important;
             background-repeat: no-repeat !important;
@@ -294,7 +311,7 @@
         </div>
 
         <!-- CANDADO DE PROTECCIÓN ANIMADO -->
-        <div id="candadoBox" class="relative z-20 w-40 h-40 mx-auto rounded-3xl bg-black/55 backdrop-blur-md flex flex-col items-center justify-center p-3 shadow-2xl border-2 border-white/25">
+        <div id="candadoBox" class="relative z-20 w-40 h-40 mx-auto rounded-3xl bg-black/35 backdrop-blur-md flex flex-col items-center justify-center p-3 shadow-2xl border-2 border-white/30">
             <div class="candado-animado text-6xl mb-1 filter drop-shadow-[0_0_12px_rgba(255,215,0,0.65)]">🔐</div>
             <span class="text-[10px] text-amber-300 font-bold uppercase tracking-wider drop-shadow">Bloqueado</span>
         </div>
@@ -303,19 +320,19 @@
         <div id="countdownBox" class="relative z-20 space-y-3">
             <p class="text-xs text-amber-100 font-semibold drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">El contenido se desbloqueará en:</p>
             <div id="cajasTiempo" class="flex flex-wrap items-center justify-center gap-2 text-center">
-                <div id="boxDays" class="bg-black/50 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg w-20">
+                <div id="boxDays" class="bg-black/35 backdrop-blur-md p-2.5 rounded-xl border border-white/25 shadow-lg w-20">
                     <span id="days" class="text-xl font-extrabold block text-white drop-shadow">00</span>
                     <span class="text-[8px] uppercase text-amber-200 font-bold">Días</span>
                 </div>
-                <div id="boxHours" class="bg-black/50 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg w-20">
+                <div id="boxHours" class="bg-black/35 backdrop-blur-md p-2.5 rounded-xl border border-white/25 shadow-lg w-20">
                     <span id="hours" class="text-xl font-extrabold block text-white drop-shadow">00</span>
                     <span class="text-[8px] uppercase text-amber-200 font-bold">Horas</span>
                 </div>
-                <div id="boxMinutes" class="bg-black/50 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg w-20">
+                <div id="boxMinutes" class="bg-black/35 backdrop-blur-md p-2.5 rounded-xl border border-white/25 shadow-lg w-20">
                     <span id="minutes" class="text-xl font-extrabold block text-white drop-shadow">00</span>
                     <span class="text-[8px] uppercase text-amber-200 font-bold">Min</span>
                 </div>
-                <div id="boxSeconds" class="bg-black/50 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg w-20 transition-all duration-300">
+                <div id="boxSeconds" class="bg-black/35 backdrop-blur-md p-2.5 rounded-xl border border-white/25 shadow-lg w-20 transition-all duration-300">
                     <span id="seconds" class="text-xl font-extrabold block text-white drop-shadow transition-all duration-300">00</span>
                     <span id="labelSeconds" class="text-[8px] uppercase text-amber-200 font-bold">Seg</span>
                 </div>
@@ -331,12 +348,16 @@
         </div>
 
         <!-- LETRERO LED DIGITAL EN FORMATO CÁPSULA/PÍLDORA -->
-        <div id="ledPanelContainer" class="hidden w-full space-y-1">
+        <div id="ledPanelContainer" class="hidden w-full space-y-3">
             <div class="led-panel w-full py-5 px-4 rounded-full overflow-hidden relative">
                 <marquee scrollamount="9" scrolldelay="20" class="w-full flex items-center">
                     <span id="txtMarquesina" class="texto-multicolor-neon text-4xl sm:text-5xl font-black tracking-wider uppercase leading-none"></span>
                 </marquee>
             </div>
+
+            <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" target="_blank" rel="noopener noreferrer" class="cta-dilo-qrazon inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                <span>🎁 Crea tu detalle aquí</span>
+            </a>
         </div>
 
     </div>
@@ -501,11 +522,11 @@
 
             const soloSegundos = (d <= 0 && h <= 0 && m <= 0);
             if (soloSegundos) {
-                boxSeconds.className = "bg-black/55 backdrop-blur-md px-6 py-4 rounded-2xl border-2 border-amber-300/60 shadow-2xl w-32 transition-all duration-300";
+                boxSeconds.className = "bg-black/40 backdrop-blur-md px-6 py-4 rounded-2xl border-2 border-amber-300/65 shadow-2xl w-32 transition-all duration-300";
                 spanSeconds.className = "text-4xl font-black block text-white drop-shadow transition-all duration-300";
                 labelSeconds.className = "text-[10px] uppercase text-amber-200 font-bold mt-1 block";
             } else {
-                boxSeconds.className = "bg-black/50 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg w-20 transition-all duration-300";
+                boxSeconds.className = "bg-black/35 backdrop-blur-md p-2.5 rounded-xl border border-white/25 shadow-lg w-20 transition-all duration-300";
                 spanSeconds.className = "text-xl font-extrabold block text-white drop-shadow transition-all duration-300";
                 labelSeconds.className = "text-[8px] uppercase text-amber-200 font-bold";
             }
@@ -865,7 +886,7 @@
                 iniciarEscenaCumpleanosLowPoly();
             } else {
                 const gifFuegos = fondosFuegosArtificiales[data.estilo] || fondosFuegosArtificiales['familiar'];
-                body.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('${gifFuegos}')`;
+                body.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url('${gifFuegos}')`;
             }
 
             const container = document.getElementById('contenidoSorpresaContainer');
@@ -874,8 +895,8 @@
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
                         <p class="text-xs font-extrabold text-amber-300">🎵 Nota de Voz Recibida (Máx. ${LIMITE_AUDIO_SEGUNDOS}s)</p>
-                        <p class="text-[11px] text-slate-200 italic">✨ Rasca para desbloquear tu audio ✨</p>
-                        <div class="scratch-container relative w-full h-20 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/80 flex items-center justify-center px-3">
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% para desbloquear tu audio ✨</p>
+                        <div class="scratch-container relative w-full h-20 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/55 flex items-center justify-center px-3">
                             <audio id="audioSorpresa" controls class="w-full shadow-lg rounded-xl z-0">
                                 <source src="${data.contenidoSorpresa}" type="audio/mp3">
                                 Tu navegador no soporta audio.
@@ -885,26 +906,26 @@
                     </div>`;
                 setTimeout(() => {
                     configurarLimiteAudio(document.getElementById('audioSorpresa'), LIMITE_AUDIO_SEGUNDOS);
-                    initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨');
+                    initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨', 0.70);
                 }, 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2.5">
                         <p class="text-xs font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
-                        <p class="text-[11px] text-slate-200 italic">✨ Rasca la imagen con tu dedo para descubrirla ✨</p>
-                        <div class="scratch-container relative w-full min-h-[14rem] rounded-2xl overflow-hidden border border-slate-300/35 shadow-xl bg-black/80 flex items-center justify-center">
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
+                        <div class="scratch-container relative w-full min-h-[14rem] rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55 flex items-center justify-center">
                             <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full max-h-[65vh] object-contain rounded-2xl mx-auto block z-0">
                             <canvas id="scratchFotoCanvas" class="scratch-canvas"></canvas>
                         </div>
                     </div>`;
-                setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨'), 120);
+                setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', 0.70), 120);
             } else if(data.tipoSorpresa === 'cupon') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
                         <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
                         <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
                         
-                        <div class="scratch-container relative w-full h-28 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/80 flex items-center justify-center p-3">
+                        <div class="scratch-container relative w-full h-28 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/60 flex items-center justify-center p-3">
                             <div class="text-base sm:text-lg font-extrabold text-amber-100 z-0 text-center px-2">
                                 ${data.contenidoSorpresa}
                             </div>
@@ -917,13 +938,13 @@
                     </div>
                 `;
 
-                setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨'), 100);
+                setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
             }
 
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
 
-        function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨') {
+        function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨', umbralAutoDesvanecer = null) {
             const canvas = document.getElementById(canvasId);
             if(!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -951,8 +972,8 @@
             let isDrawing = false;
             let desbloqueado = false;
 
-            function comprobarPorcentajeRascado() {
-                if (desbloqueado) return;
+            function comprobarUmbralDesvanecimiento() {
+                if (desbloqueado || typeof umbralAutoDesvanecer !== 'number') return;
                 const sampleStep = 10;
                 const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
                 let totalMuestras = 0;
@@ -966,7 +987,7 @@
                     }
                 }
 
-                if (totalMuestras > 0 && (transparentes / totalMuestras) >= 0.45) {
+                if (totalMuestras > 0 && (transparentes / totalMuestras) >= umbralAutoDesvanecer) {
                     desbloqueado = true;
                     canvas.style.opacity = '0';
                     canvas.style.pointerEvents = 'none';
@@ -981,7 +1002,7 @@
                 ctx.beginPath();
                 ctx.arc(x, y, 24, 0, Math.PI * 2, false);
                 ctx.fill();
-                comprobarPorcentajeRascado();
+                comprobarUmbralDesvanecimiento();
             }
 
             function getPos(e) {
