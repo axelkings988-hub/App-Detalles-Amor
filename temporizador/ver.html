@@ -45,7 +45,7 @@
             100% { filter: drop-shadow(0 0 12px rgba(255,174,0,1)) drop-shadow(0 0 25px rgba(0,102,255,0.9)); }
         }
 
-        /* Estilo limpio Fredoka sin resplandor dorado para la tarjeta "De / Para" */
+        /* Estilo limpio Fredoka sin resplandor dorado para la tarjeta "Para / De" */
         .nombre-destacado {
             font-family: 'Fredoka', sans-serif;
             font-size: 21px;
@@ -299,14 +299,14 @@
             </p>
         </div>
 
-        <!-- CABECERA DE REVELACIÓN EN TARJETA LIMPIA: PRIMERO "DE", SEGUNDO "PARA" -->
+        <!-- CABECERA DE REVELACIÓN EN TARJETA LIMPIA: PRIMERO "PARA", SEGUNDO "DE" -->
         <div id="headerRevelacion" class="hidden tarjeta-revelacion rounded-3xl px-5 py-4 space-y-1.5">
             <span id="badgeEstiloRevelado" class="text-[10px] px-3 py-1 rounded-full uppercase tracking-widest font-bold inline-block">Sorpresa Revelada</span>
             <div class="nombre-destacado text-lg pt-1">
-                De: <span id="txtDe">...</span>
+                Para: <span id="txtPara">...</span>
             </div>
             <div class="nombre-destacado">
-                Para: <span id="txtPara">...</span>
+                De: <span id="txtDe">...</span>
             </div>
         </div>
 
@@ -402,8 +402,8 @@
                 aplicarEstilo(datosGlobales.estilo);
                 generarBucleEmojis(datosGlobales.estilo);
                 configurarMensajeEspera(datosGlobales.tipoSorpresa);
-                document.getElementById('txtDe').innerText = datosGlobales.de;
                 document.getElementById('txtPara').innerText = datosGlobales.para;
+                document.getElementById('txtDe').innerText = datosGlobales.de;
 
                 iniciarReloj(datosGlobales.targetDate, datosGlobales);
             }
