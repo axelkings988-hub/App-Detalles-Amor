@@ -54,6 +54,38 @@
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
         }
 
+        /* AJUSTE EXCLUSIVO CUANDO LA SORPRESA ES FOTO: compacta textos Para/De y banner LED */
+        .modo-foto-compacto.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 0.5rem;
+        }
+        .modo-foto-compacto #headerRevelacion {
+            padding: 0.55rem 0.9rem;
+        }
+        .modo-foto-compacto #headerRevelacion .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 0.15rem;
+        }
+        .modo-foto-compacto .nombre-destacado {
+            font-size: 15px;
+            line-height: 1.2;
+        }
+        .modo-foto-compacto #ledPanelContainer.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 0.45rem;
+        }
+        .modo-foto-compacto .led-panel {
+            padding-top: 0.55rem;
+            padding-bottom: 0.55rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+        .modo-foto-compacto .texto-multicolor-neon {
+            font-size: 1.5rem;
+        }
+        .modo-foto-compacto .cta-dilo-qrazon {
+            padding-top: 0.45rem;
+            padding-bottom: 0.45rem;
+            font-size: 0.72rem;
+        }
+
         /* Tarjetas contenedoras con mayor transparencia y borde nítido frente al fondo */
         .tarjeta-revelacion {
             background-color: rgba(9, 13, 22, 0.56);
@@ -865,6 +897,13 @@
             const lienzo = document.getElementById('lienzoLuzFluida');
             if (lienzo) lienzo.classList.add('hidden');
 
+            const mainContainer = document.getElementById('mainContainer');
+            if (data.tipoSorpresa === 'foto') {
+                mainContainer.classList.add('modo-foto-compacto');
+            } else {
+                mainContainer.classList.remove('modo-foto-compacto');
+            }
+
             document.getElementById('headerEspera').classList.add('hidden');
             document.getElementById('headerRevelacion').classList.remove('hidden');
             document.getElementById('countdownBox').classList.add('hidden');
@@ -910,11 +949,11 @@
                 }, 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
-                    <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2.5">
-                        <p class="text-xs font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
-                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
-                        <div class="scratch-container relative w-full min-h-[14rem] rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55 flex items-center justify-center">
-                            <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full max-h-[65vh] object-contain rounded-2xl mx-auto block z-0">
+                    <div class="tarjeta-revelacion p-2.5 rounded-3xl w-full space-y-1.5">
+                        <p class="text-[11px] font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
+                        <p class="text-[10px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
+                        <div class="scratch-container relative w-52 h-52 mx-auto rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55">
+                            <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full h-full object-cover rounded-2xl block z-0">
                             <canvas id="scratchFotoCanvas" class="scratch-canvas"></canvas>
                         </div>
                     </div>`;
