@@ -949,10 +949,10 @@
                 }, 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
-                    <div class="tarjeta-revelacion p-2.5 rounded-3xl w-full space-y-1.5">
-                        <p class="text-[11px] font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
-                        <p class="text-[10px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
-                        <div class="scratch-container relative w-52 h-52 mx-auto rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55">
+                    <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2">
+                        <p class="text-xs font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
+                        <div class="scratch-container relative w-64 h-72 mx-auto rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55">
                             <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full h-full object-cover rounded-2xl block z-0">
                             <canvas id="scratchFotoCanvas" class="scratch-canvas"></canvas>
                         </div>
