@@ -49,6 +49,12 @@
         #miniaturaCumple3D {
             background: linear-gradient(90deg, #E9D5FF 0%, #F3E8FF 50%, #FFFFFF 50%, #F8FAFC 100%);
         }
+
+        /* Cuadro de encuadre de medida fija para fotos */
+        #marcoEncuadreFoto {
+            touch-action: none;
+            user-select: none;
+        }
     </style>
 </head>
 <body class="p-4 flex flex-col items-center min-h-screen">
@@ -174,13 +180,31 @@
                     </div>
                 </div>
 
-                <!-- OPCIÓN 2: FOTO (Con compresión optimizada para fotos pesadas) -->
+                <!-- OPCIÓN 2: FOTO (Medida fija + cuadro de encuadre ajustable) -->
                 <div class="space-y-2 bg-amber-900/40 p-3 rounded-2xl border border-amber-500/20">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="tipoSorpresa" value="foto" onchange="toggleSorpresa('foto')">
-                        <span>🖼️ Seleccionar Foto de Galería (Optimización automática)</span>
+                        <span>🖼️ Seleccionar Foto de Galería (Encuadre fijo)</span>
                     </label>
-                    <input type="file" id="inputFoto" accept="image/*" onchange="comprimirYcargarFoto(event)" class="w-full px-3 py-1.5 rounded-lg bg-amber-950 border border-amber-500/30 text-amber-100 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-700 file:text-white hover:file:bg-amber-800" disabled>
+                    <input type="file" id="inputFoto" accept="image/*" onchange="cargarFotoParaEncuadre(event)" class="w-full px-3 py-1.5 rounded-lg bg-amber-950 border border-amber-500/30 text-amber-100 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-700 file:text-white hover:file:bg-amber-800" disabled>
+
+                    <!-- CUADRO DE AJUSTE DE ENCUADRE (MEDIDA ÚNICA 1:1) -->
+                    <div id="editorEncuadreFotoBox" class="hidden space-y-2 pt-2 border-t border-amber-500/20">
+                        <p class="text-[10px] text-amber-200 font-semibold text-center">Arrastra la foto o usa el zoom para elegir qué mostrar:</p>
+                        <div id="marcoEncuadreFoto" class="relative w-52 h-52 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 bg-black/70 shadow-inner cursor-grab active:cursor-grabbing">
+                            <img id="imgEncuadrePreview" src="" alt="Ajustar encuadre" class="max-w-none select-none pointer-events-none origin-center" style="position: relative;">
+                        </div>
+                        <div class="flex items-center gap-2 px-2">
+                            <span class="text-[10px] text-amber-300"><i class="fas fa-search-minus"></i></span>
+                            <input type="range" id="zoomEncuadreRange" min="1" max="2.5" step="0.05" value="1" oninput="actualizarZoomEncuadre(this.value)" class="w-full accent-amber-400">
+                            <span class="text-[10px] text-amber-300"><i class="fas fa-search-plus"></i></span>
+                        </div>
+                        <div class="flex justify-center">
+                            <button type="button" onclick="resetearEncuadreFoto()" class="text-[10px] text-amber-300 hover:text-white underline">
+                                Centrar encuadre
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- OPCIÓN 3: CUPÓN -->
@@ -298,6 +322,7 @@
 
         const CODIGO_MAESTRO_SECRETO = "REAF940906SW8";
         const DURACION_MAX_AUDIO = 13;
+        const TAMANO_FINAL_FOTO = 600; // Medida única fija cuadrada (600x600)
         let proyectoActualId = localStorage.getItem("ultimoTemporizadorId") || null;
 
         const gifsRegalos = {
@@ -314,10 +339,25 @@
         let miniaturaCumpleAnimId = null;
         let miniaturaCumpleRenderer = null;
 
+        // Estado del editor de encuadre de foto
+        let imagenOriginalEncuadre = new Image();
+        let encuadreState = {
+            loaded: false,
+            baseW: 208,
+            baseH: 208,
+            zoom: 1,
+            offsetX: 0,
+            offsetY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+
         window.addEventListener('DOMContentLoaded', async () => {
             renderizarProyectosGuardados();
             actualizarContadorLetras();
             configurarLimitePreviewAudio();
+            inicializarEventosEncuadreFoto();
 
             const urlParams = new URLSearchParams(window.location.search);
             const collectionId = urlParams.get('collection_id') || urlParams.get('payment_id');
@@ -497,6 +537,25 @@
             contador.innerText = `${restantes} / 40`;
         }
 
+        function resetearEstadoEncuadre() {
+            fotoBase64 = "";
+            encuadreState.loaded = false;
+            encuadreState.zoom = 1;
+            encuadreState.offsetX = 0;
+            encuadreState.offsetY = 0;
+            const range = document.getElementById('zoomEncuadreRange');
+            if (range) range.value = 1;
+            const box = document.getElementById('editorEncuadreFotoBox');
+            if (box) box.classList.add('hidden');
+            const img = document.getElementById('imgEncuadrePreview');
+            if (img) {
+                img.src = "";
+                img.style.transform = "";
+                img.style.width = "";
+                img.style.height = "";
+            }
+        }
+
         function mostrarFormularioCreacion() {
             document.getElementById('homeDashboard').classList.add('hidden');
             document.getElementById('adTransitionScreen').classList.remove('hidden');
@@ -507,7 +566,7 @@
                 document.getElementById('tempForm').reset();
                 document.getElementById('formTitleHeader').innerText = "Nuevo Temporizador ⏳";
                 audioBase64 = "";
-                fotoBase64 = "";
+                resetearEstadoEncuadre();
                 proyectoActualId = null;
                 document.getElementById('timerGrabacion').innerText = DURACION_MAX_AUDIO;
                 document.getElementById('audioPreview').classList.add('hidden');
@@ -579,44 +638,169 @@
             cuponInput.disabled = (tipo !== 'cupon');
         }
 
-        // Función de compresión automática de imágenes grandes (ideal para fotos de 6+ megapíxeles)
-        function comprimirYcargarFoto(event) {
+        // --- ENCUADRE DE MEDIDA FIJA PARA FOTO ---
+        function inicializarEventosEncuadreFoto() {
+            const marco = document.getElementById('marcoEncuadreFoto');
+            if (!marco) return;
+
+            const startDrag = (clientX, clientY) => {
+                if (!encuadreState.loaded) return;
+                encuadreState.dragging = true;
+                encuadreState.startX = clientX - encuadreState.offsetX;
+                encuadreState.startY = clientY - encuadreState.offsetY;
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!encuadreState.dragging || !encuadreState.loaded) return;
+                encuadreState.offsetX = clientX - encuadreState.startX;
+                encuadreState.offsetY = clientY - encuadreState.startY;
+                limitarYRenderizarEncuadre();
+            };
+
+            const endDrag = () => {
+                encuadreState.dragging = false;
+            };
+
+            marco.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDrag);
+
+            marco.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            marco.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            marco.addEventListener('touchend', endDrag);
+        }
+
+        function prepararEncuadreConSrc(src) {
+            const imgEl = document.getElementById('imgEncuadrePreview');
+            const box = document.getElementById('editorEncuadreFotoBox');
+            const range = document.getElementById('zoomEncuadreRange');
+
+            imagenOriginalEncuadre = new Image();
+            imagenOriginalEncuadre.onload = function() {
+                const marcoSize = 208; // w-52 = 13rem = 208px
+                const ratio = imagenOriginalEncuadre.width / imagenOriginalEncuadre.height;
+
+                if (ratio >= 1) {
+                    encuadreState.baseH = marcoSize;
+                    encuadreState.baseW = marcoSize * ratio;
+                } else {
+                    encuadreState.baseW = marcoSize;
+                    encuadreState.baseH = marcoSize / ratio;
+                }
+
+                encuadreState.zoom = 1;
+                encuadreState.offsetX = 0;
+                encuadreState.offsetY = 0;
+                encuadreState.loaded = true;
+
+                if (range) range.value = 1;
+                if (imgEl) {
+                    imgEl.src = src;
+                    imgEl.style.width = `${encuadreState.baseW}px`;
+                    imgEl.style.height = `${encuadreState.baseH}px`;
+                }
+                if (box) box.classList.remove('hidden');
+                limitarYRenderizarEncuadre();
+            };
+            imagenOriginalEncuadre.src = src;
+        }
+
+        function actualizarZoomEncuadre(nuevoZoom) {
+            if (!encuadreState.loaded) return;
+            encuadreState.zoom = parseFloat(nuevoZoom) || 1;
+            limitarYRenderizarEncuadre();
+        }
+
+        function resetearEncuadreFoto() {
+            if (!encuadreState.loaded) return;
+            encuadreState.zoom = 1;
+            encuadreState.offsetX = 0;
+            encuadreState.offsetY = 0;
+            const range = document.getElementById('zoomEncuadreRange');
+            if (range) range.value = 1;
+            limitarYRenderizarEncuadre();
+        }
+
+        function limitarYRenderizarEncuadre() {
+            const imgEl = document.getElementById('imgEncuadrePreview');
+            if (!imgEl || !encuadreState.loaded) return;
+
+            const marcoSize = 208;
+            const actualW = encuadreState.baseW * encuadreState.zoom;
+            const actualH = encuadreState.baseH * encuadreState.zoom;
+
+            const maxOffsetX = Math.max(0, (actualW - marcoSize) / 2);
+            const maxOffsetY = Math.max(0, (actualH - marcoSize) / 2);
+
+            encuadreState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, encuadreState.offsetX));
+            encuadreState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, encuadreState.offsetY));
+
+            const centerX = (marcoSize - actualW) / 2 + encuadreState.offsetX;
+            const centerY = (marcoSize - actualH) / 2 + encuadreState.offsetY;
+
+            imgEl.style.left = `${centerX}px`;
+            imgEl.style.top = `${centerY}px`;
+            imgEl.style.width = `${actualW}px`;
+            imgEl.style.height = `${actualH}px`;
+        }
+
+        function generarFotoRecortadaDesdeEncuadre() {
+            if (!encuadreState.loaded || !imagenOriginalEncuadre.width) {
+                return fotoBase64 || "";
+            }
+
+            const marcoSize = 208;
+            const actualW = encuadreState.baseW * encuadreState.zoom;
+            const actualH = encuadreState.baseH * encuadreState.zoom;
+            const leftEnMarco = (marcoSize - actualW) / 2 + encuadreState.offsetX;
+            const topEnMarco = (marcoSize - actualH) / 2 + encuadreState.offsetY;
+
+            // Proporción entre imagen original y tamaño renderizado en el marco
+            const escalaOrigen = imagenOriginalEncuadre.width / actualW;
+            const sx = Math.max(0, (0 - leftEnMarco) * escalaOrigen);
+            const sy = Math.max(0, (0 - topEnMarco) * escalaOrigen);
+            const sWidth = Math.min(imagenOriginalEncuadre.width - sx, marcoSize * escalaOrigen);
+            const sHeight = Math.min(imagenOriginalEncuadre.height - sy, marcoSize * escalaOrigen);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = TAMANO_FINAL_FOTO;
+            canvas.height = TAMANO_FINAL_FOTO;
+            const ctx = canvas.getContext('2d');
+
+            ctx.drawImage(
+                imagenOriginalEncuadre,
+                sx,
+                sy,
+                sWidth,
+                sHeight,
+                0,
+                0,
+                TAMANO_FINAL_FOTO,
+                TAMANO_FINAL_FOTO
+            );
+
+            return canvas.toDataURL('image/jpeg', 0.72);
+        }
+
+        function cargarFotoParaEncuadre(event) {
             const file = event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
             reader.readAsDataURL(file);
             reader.onload = function(e) {
-                const img = new Image();
-                img.src = e.target.result;
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-
-                    // Redimensionar si supera los 800px para garantizar subida ligera
-                    const MAX_WIDTH = 800;
-                    const MAX_HEIGHT = 800;
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    // Convertir a JPEG optimizado (calidad 0.7)
-                    fotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
-                };
+                fotoBase64 = e.target.result;
+                prepararEncuadreConSrc(e.target.result);
             };
         }
 
@@ -685,7 +869,8 @@
             }
             if(tipoSorpresaSeleccionada === 'foto') {
                 if(!fotoBase64) { alert("Por favor selecciona una foto."); return; }
-                contenidoSorpresa = fotoBase64;
+                contenidoSorpresa = generarFotoRecortadaDesdeEncuadre();
+                fotoBase64 = contenidoSorpresa;
             }
             if(tipoSorpresaSeleccionada === 'cupon') {
                 contenidoSorpresa = document.getElementById('valCupon').value.trim();
@@ -771,6 +956,9 @@
                         }
                     } else if (data.tipoSorpresa === 'foto') {
                         fotoBase64 = data.contenidoSorpresa || "";
+                        if (fotoBase64) {
+                            prepararEncuadreConSrc(fotoBase64);
+                        }
                     } else if (data.tipoSorpresa === 'cupon') {
                         document.getElementById('valCupon').value = data.contenidoSorpresa || "";
                     }
