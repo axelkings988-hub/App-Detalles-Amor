@@ -50,7 +50,7 @@
             background: linear-gradient(90deg, #E9D5FF 0%, #F3E8FF 50%, #FFFFFF 50%, #F8FAFC 100%);
         }
 
-        /* Cuadro de encuadre de medida fija para fotos */
+        /* Cuadro de encuadre de medida vertical fija para fotos */
         #marcoEncuadreFoto {
             touch-action: none;
             user-select: none;
@@ -180,18 +180,18 @@
                     </div>
                 </div>
 
-                <!-- OPCIÓN 2: FOTO (Medida fija + cuadro de encuadre ajustable) -->
+                <!-- OPCIÓN 2: FOTO (Medida vertical fija + cuadro de encuadre ajustable) -->
                 <div class="space-y-2 bg-amber-900/40 p-3 rounded-2xl border border-amber-500/20">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="tipoSorpresa" value="foto" onchange="toggleSorpresa('foto')">
-                        <span>🖼️ Seleccionar Foto de Galería (Encuadre fijo)</span>
+                        <span>🖼️ Seleccionar Foto de Galería (Encuadre vertical fijo)</span>
                     </label>
                     <input type="file" id="inputFoto" accept="image/*" onchange="cargarFotoParaEncuadre(event)" class="w-full px-3 py-1.5 rounded-lg bg-amber-950 border border-amber-500/30 text-amber-100 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-700 file:text-white hover:file:bg-amber-800" disabled>
 
-                    <!-- CUADRO DE AJUSTE DE ENCUADRE (MEDIDA ÚNICA 1:1) -->
+                    <!-- CUADRO DE AJUSTE DE ENCUADRE (MEDIDA VERTICAL FIJA) -->
                     <div id="editorEncuadreFotoBox" class="hidden space-y-2 pt-2 border-t border-amber-500/20">
                         <p class="text-[10px] text-amber-200 font-semibold text-center">Arrastra la foto o usa el zoom para elegir qué mostrar:</p>
-                        <div id="marcoEncuadreFoto" class="relative w-52 h-52 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 bg-black/70 shadow-inner cursor-grab active:cursor-grabbing">
+                        <div id="marcoEncuadreFoto" class="relative w-64 h-72 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 bg-black/70 shadow-inner cursor-grab active:cursor-grabbing">
                             <img id="imgEncuadrePreview" src="" alt="Ajustar encuadre" class="max-w-none select-none pointer-events-none origin-center" style="position: relative;">
                         </div>
                         <div class="flex items-center gap-2 px-2">
@@ -322,7 +322,10 @@
 
         const CODIGO_MAESTRO_SECRETO = "REAF940906SW8";
         const DURACION_MAX_AUDIO = 13;
-        const TAMANO_FINAL_FOTO = 600; // Medida única fija cuadrada (600x600)
+        const ANCHO_FINAL_FOTO = 600;
+        const ALTO_FINAL_FOTO = 675; // Formato vertical 8:9
+        const MARCO_W = 256; // w-64 = 16rem = 256px
+        const MARCO_H = 288; // h-72 = 18rem = 288px
         let proyectoActualId = localStorage.getItem("ultimoTemporizadorId") || null;
 
         const gifsRegalos = {
@@ -343,8 +346,8 @@
         let imagenOriginalEncuadre = new Image();
         let encuadreState = {
             loaded: false,
-            baseW: 208,
-            baseH: 208,
+            baseW: MARCO_W,
+            baseH: MARCO_H,
             zoom: 1,
             offsetX: 0,
             offsetY: 0,
@@ -638,7 +641,7 @@
             cuponInput.disabled = (tipo !== 'cupon');
         }
 
-        // --- ENCUADRE DE MEDIDA FIJA PARA FOTO ---
+        // --- ENCUADRE DE MEDIDA VERTICAL FIJA PARA FOTO ---
         function inicializarEventosEncuadreFoto() {
             const marco = document.getElementById('marcoEncuadreFoto');
             if (!marco) return;
@@ -687,15 +690,15 @@
 
             imagenOriginalEncuadre = new Image();
             imagenOriginalEncuadre.onload = function() {
-                const marcoSize = 208; // w-52 = 13rem = 208px
-                const ratio = imagenOriginalEncuadre.width / imagenOriginalEncuadre.height;
+                const imgRatio = imagenOriginalEncuadre.width / imagenOriginalEncuadre.height;
+                const marcoRatio = MARCO_W / MARCO_H;
 
-                if (ratio >= 1) {
-                    encuadreState.baseH = marcoSize;
-                    encuadreState.baseW = marcoSize * ratio;
+                if (imgRatio >= marcoRatio) {
+                    encuadreState.baseH = MARCO_H;
+                    encuadreState.baseW = MARCO_H * imgRatio;
                 } else {
-                    encuadreState.baseW = marcoSize;
-                    encuadreState.baseH = marcoSize / ratio;
+                    encuadreState.baseW = MARCO_W;
+                    encuadreState.baseH = MARCO_W / imgRatio;
                 }
 
                 encuadreState.zoom = 1;
@@ -735,18 +738,17 @@
             const imgEl = document.getElementById('imgEncuadrePreview');
             if (!imgEl || !encuadreState.loaded) return;
 
-            const marcoSize = 208;
             const actualW = encuadreState.baseW * encuadreState.zoom;
             const actualH = encuadreState.baseH * encuadreState.zoom;
 
-            const maxOffsetX = Math.max(0, (actualW - marcoSize) / 2);
-            const maxOffsetY = Math.max(0, (actualH - marcoSize) / 2);
+            const maxOffsetX = Math.max(0, (actualW - MARCO_W) / 2);
+            const maxOffsetY = Math.max(0, (actualH - MARCO_H) / 2);
 
             encuadreState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, encuadreState.offsetX));
             encuadreState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, encuadreState.offsetY));
 
-            const centerX = (marcoSize - actualW) / 2 + encuadreState.offsetX;
-            const centerY = (marcoSize - actualH) / 2 + encuadreState.offsetY;
+            const centerX = (MARCO_W - actualW) / 2 + encuadreState.offsetX;
+            const centerY = (MARCO_H - actualH) / 2 + encuadreState.offsetY;
 
             imgEl.style.left = `${centerX}px`;
             imgEl.style.top = `${centerY}px`;
@@ -759,22 +761,20 @@
                 return fotoBase64 || "";
             }
 
-            const marcoSize = 208;
             const actualW = encuadreState.baseW * encuadreState.zoom;
             const actualH = encuadreState.baseH * encuadreState.zoom;
-            const leftEnMarco = (marcoSize - actualW) / 2 + encuadreState.offsetX;
-            const topEnMarco = (marcoSize - actualH) / 2 + encuadreState.offsetY;
+            const leftEnMarco = (MARCO_W - actualW) / 2 + encuadreState.offsetX;
+            const topEnMarco = (MARCO_H - actualH) / 2 + encuadreState.offsetY;
 
-            // Proporción entre imagen original y tamaño renderizado en el marco
             const escalaOrigen = imagenOriginalEncuadre.width / actualW;
             const sx = Math.max(0, (0 - leftEnMarco) * escalaOrigen);
             const sy = Math.max(0, (0 - topEnMarco) * escalaOrigen);
-            const sWidth = Math.min(imagenOriginalEncuadre.width - sx, marcoSize * escalaOrigen);
-            const sHeight = Math.min(imagenOriginalEncuadre.height - sy, marcoSize * escalaOrigen);
+            const sWidth = Math.min(imagenOriginalEncuadre.width - sx, MARCO_W * escalaOrigen);
+            const sHeight = Math.min(imagenOriginalEncuadre.height - sy, MARCO_H * escalaOrigen);
 
             const canvas = document.createElement('canvas');
-            canvas.width = TAMANO_FINAL_FOTO;
-            canvas.height = TAMANO_FINAL_FOTO;
+            canvas.width = ANCHO_FINAL_FOTO;
+            canvas.height = ALTO_FINAL_FOTO;
             const ctx = canvas.getContext('2d');
 
             ctx.drawImage(
@@ -785,8 +785,8 @@
                 sHeight,
                 0,
                 0,
-                TAMANO_FINAL_FOTO,
-                TAMANO_FINAL_FOTO
+                ANCHO_FINAL_FOTO,
+                ALTO_FINAL_FOTO
             );
 
             return canvas.toDataURL('image/jpeg', 0.72);
