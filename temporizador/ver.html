@@ -979,13 +979,14 @@
             <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
             <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
             
-            <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/75">
-                ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="w-full h-full object-fill z-0 pointer-events-none select-none">` : ``}
+            <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden shadow-xl" style="background: linear-gradient(135deg, #92400E 0%, #F59E0B 35%, #FEF3C7 50%, #D97706 72%, #78350F 100%);">
+                ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="relative w-full h-full object-fill z-[2] pointer-events-none select-none">` : ``}
                 <div class="absolute inset-0 z-[5] flex items-center justify-center px-6 text-center pointer-events-none select-none">
-                    <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.85);" class="text-sm sm:text-base font-bold text-black leading-snug">
+                    <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.92), 0 0 2px rgba(255,255,255,0.88);" class="text-sm sm:text-base font-bold text-black leading-snug">
                         ${data.contenidoSorpresa}
                     </span>
                 </div>
+                <div class="absolute inset-0 z-[6] rounded-2xl border-2 border-dashed border-amber-100/90 pointer-events-none"></div>
                 <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
             </div>
 
@@ -997,6 +998,7 @@
 
     setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
 }
+
             
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
