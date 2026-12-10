@@ -973,33 +973,31 @@
                     </div>`;
                 setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', 0.70), 120);
             } else if(data.tipoSorpresa === 'cupon') {
-    const imagenBoleto = obtenerDisenoCuponAleatorio();
-    container.innerHTML = `
-        <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
-            <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
-            <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
-            
-            <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden shadow-xl" style="background: linear-gradient(135deg, #92400E 0%, #F59E0B 35%, #FEF3C7 50%, #D97706 72%, #78350F 100%);">
-                ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="relative w-full h-full object-fill z-[2] pointer-events-none select-none">` : ``}
-                <div class="absolute inset-0 z-[5] flex items-center justify-center px-6 text-center pointer-events-none select-none">
-                    <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.92), 0 0 2px rgba(255,255,255,0.88);" class="text-sm sm:text-base font-bold text-black leading-snug">
-                        ${data.contenidoSorpresa}
-                    </span>
-                </div>
-                <div class="absolute inset-0 z-[6] rounded-2xl border-2 border-dashed border-amber-100/90 pointer-events-none"></div>
-                <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
-            </div>
+                const imagenBoleto = obtenerDisenoCuponAleatorio();
+                container.innerHTML = `
+                    <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
+                        <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
+                        
+                        <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/75">
+                            ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="w-full h-full object-fill z-0 pointer-events-none select-none">` : ``}
+                            <div class="absolute inset-0 z-[5] flex items-center justify-center px-6 text-center pointer-events-none select-none">
+                                <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.9), 0 0 2px rgba(255,255,255,0.85);" class="text-sm sm:text-base font-bold text-black leading-snug">
+                                    ${data.contenidoSorpresa}
+                                </span>
+                            </div>
+                            <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+                        </div>
 
-            <button onclick="reclamarPremio('${data.de}', '${data.contenidoSorpresa}')" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs border border-emerald-300/30 shadow-lg transition-all active:scale-95">
-                🎁 Reclamar Premio (Enviar a WhatsApp)
-            </button>
-        </div>
-    `;
+                        <button onclick="reclamarPremio('${data.de}', '${data.contenidoSorpresa}')" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs border border-emerald-300/30 shadow-lg transition-all active:scale-95">
+                            🎁 Reclamar Premio (Enviar a WhatsApp)
+                        </button>
+                    </div>
+                `;
 
-    setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
-}
+                setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
+            }
 
-            
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
 
@@ -1014,67 +1012,59 @@
             ctx.closePath();
         }
 
-        function dibujarTexturaDoradaRadial(ctx, width, height) {
+        function dibujarPlateadoRadial(ctx, width, height) {
             const baseGrad = ctx.createLinearGradient(0, 0, width, height);
-            baseGrad.addColorStop(0, '#B45309');
-            baseGrad.addColorStop(0.5, '#F59E0B');
-            baseGrad.addColorStop(1, '#92400E');
+            baseGrad.addColorStop(0, '#475569');
+            baseGrad.addColorStop(0.5, '#CBD5E1');
+            baseGrad.addColorStop(1, '#334155');
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, width, height);
 
             const cols = width < 260 ? 3 : 4;
             const rows = height < 140 ? 2 : 3;
-            const gap = 4;
-            const cellW = (width - gap * (cols + 1)) / cols;
-            const cellH = (height - gap * (rows + 1)) / rows;
-            const cornerRadius = Math.min(cellW, cellH) * 0.22;
+            const cellW = width / cols;
+            const cellH = height / rows;
 
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
-                    const x = gap + c * (cellW + gap);
-                    const y = gap + r * (cellH + gap);
+                    const x = c * cellW;
+                    const y = r * cellH;
                     const cx = x + cellW / 2;
                     const cy = y + cellH / 2;
 
                     ctx.save();
-                    trazarRectanguloRedondeado(ctx, x, y, cellW, cellH, cornerRadius);
+                    ctx.beginPath();
+                    ctx.rect(x, y, cellW + 0.5, cellH + 0.5);
                     ctx.clip();
 
                     let radialGrad;
                     if (typeof ctx.createConicGradient === 'function') {
                         radialGrad = ctx.createConicGradient(0.4, cx, cy);
-                        radialGrad.addColorStop(0.00, '#FFFBEB');
-                        radialGrad.addColorStop(0.14, '#F59E0B');
-                        radialGrad.addColorStop(0.28, '#FEF3C7');
-                        radialGrad.addColorStop(0.45, '#B45309');
-                        radialGrad.addColorStop(0.62, '#FDE68A');
-                        radialGrad.addColorStop(0.78, '#D97706');
-                        radialGrad.addColorStop(0.90, '#FFFBEB');
-                        radialGrad.addColorStop(1.00, '#FFFBEB');
+                        radialGrad.addColorStop(0.00, '#FFFFFF');
+                        radialGrad.addColorStop(0.14, '#94A3B8');
+                        radialGrad.addColorStop(0.28, '#F1F5F9');
+                        radialGrad.addColorStop(0.45, '#475569');
+                        radialGrad.addColorStop(0.62, '#E2E8F0');
+                        radialGrad.addColorStop(0.78, '#64748B');
+                        radialGrad.addColorStop(0.90, '#FFFFFF');
+                        radialGrad.addColorStop(1.00, '#FFFFFF');
                     } else {
                         const maxR = Math.hypot(cellW, cellH) * 0.6;
                         radialGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR);
-                        radialGrad.addColorStop(0, '#FFFBEB');
-                        radialGrad.addColorStop(0.45, '#FBBF24');
-                        radialGrad.addColorStop(1, '#92400E');
+                        radialGrad.addColorStop(0, '#FFFFFF');
+                        radialGrad.addColorStop(0.45, '#CBD5E1');
+                        radialGrad.addColorStop(1, '#334155');
                     }
 
                     ctx.fillStyle = radialGrad;
-                    ctx.fillRect(x, y, cellW, cellH);
+                    ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
 
                     const centroBrillo = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(cellW, cellH) * 0.45);
-                    centroBrillo.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+                    centroBrillo.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
                     centroBrillo.addColorStop(1, 'rgba(255, 255, 255, 0)');
                     ctx.fillStyle = centroBrillo;
-                    ctx.fillRect(x, y, cellW, cellH);
+                    ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
 
-                    ctx.restore();
-
-                    ctx.save();
-                    trazarRectanguloRedondeado(ctx, x, y, cellW, cellH, cornerRadius);
-                    ctx.strokeStyle = 'rgba(120, 53, 15, 0.45)';
-                    ctx.lineWidth = 1.2;
-                    ctx.stroke();
                     ctx.restore();
                 }
             }
@@ -1092,7 +1082,7 @@
             canvas.height = height;
 
             ctx.globalCompositeOperation = 'source-over';
-            dibujarTexturaDoradaRadial(ctx, width, height);
+            dibujarPlateadoRadial(ctx, width, height);
 
             const tamFuente = Math.max(11, Math.min(14, Math.floor(width / 23)));
             ctx.font = `bold ${tamFuente}px Plus Jakarta Sans, sans-serif`;
@@ -1104,14 +1094,14 @@
 
             ctx.save();
             trazarRectanguloRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
-            ctx.fillStyle = 'rgba(28, 15, 4, 0.78)';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
             ctx.fill();
-            ctx.strokeStyle = 'rgba(254, 243, 199, 0.65)';
+            ctx.strokeStyle = 'rgba(241, 245, 249, 0.75)';
             ctx.lineWidth = 1;
             ctx.stroke();
             ctx.restore();
 
-            ctx.fillStyle = '#FEF3C7';
+            ctx.fillStyle = '#F8FAFC';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(textoCapa, width / 2, height / 2);
