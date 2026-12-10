@@ -414,6 +414,20 @@
             familiar: "https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif"
         };
 
+        const disenosCuponAleatorios = [
+            "./azul.png",
+            "./morado.png",
+            "./verde.png"
+        ];
+
+        function obtenerDisenoCuponAleatorio() {
+            if (!Array.isArray(disenosCuponAleatorios) || disenosCuponAleatorios.length === 0) {
+                return "";
+            }
+            const indice = Math.floor(Math.random() * disenosCuponAleatorios.length);
+            return disenosCuponAleatorios[indice];
+        }
+
         const emojisPorEstilo = {
             familiar: ["✨", "🌟", "💫", "💛", "🎇", "🤍","🌈", "⚡"],
             pareja: ["💖", "💘", "✨", "💕", "🌹", "💫","🔥", "👨🏻‍❤️‍💋‍👨🏻", "💞", "👩🏻‍❤️‍💋‍👨🏻"],
@@ -959,13 +973,15 @@
                     </div>`;
                 setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', 0.70), 120);
             } else if(data.tipoSorpresa === 'cupon') {
+                const imagenBoleto = obtenerDisenoCuponAleatorio();
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
                         <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
                         <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
                         
-                        <div class="scratch-container relative w-full h-28 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/60 flex items-center justify-center p-3">
-                            <div class="text-base sm:text-lg font-extrabold text-amber-100 z-0 text-center px-2">
+                        <div class="scratch-container relative w-full h-44 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/75 flex items-center justify-center p-3">
+                            ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="absolute inset-0 w-full h-full object-contain p-1.5 z-0 pointer-events-none select-none">` : ``}
+                            <div class="relative z-[5] max-w-[82%] px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-[2px] border border-amber-300/50 text-sm sm:text-base font-extrabold text-amber-200 text-center shadow-lg">
                                 ${data.contenidoSorpresa}
                             </div>
                             <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
@@ -983,6 +999,83 @@
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
 
+        function trazarRectanguloRedondeado(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function dibujarTexturaDoradaRadial(ctx, width, height) {
+            const baseGrad = ctx.createLinearGradient(0, 0, width, height);
+            baseGrad.addColorStop(0, '#B45309');
+            baseGrad.addColorStop(0.5, '#F59E0B');
+            baseGrad.addColorStop(1, '#92400E');
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            const cols = width < 260 ? 3 : 4;
+            const rows = height < 140 ? 2 : 3;
+            const gap = 4;
+            const cellW = (width - gap * (cols + 1)) / cols;
+            const cellH = (height - gap * (rows + 1)) / rows;
+            const cornerRadius = Math.min(cellW, cellH) * 0.22;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x = gap + c * (cellW + gap);
+                    const y = gap + r * (cellH + gap);
+                    const cx = x + cellW / 2;
+                    const cy = y + cellH / 2;
+
+                    ctx.save();
+                    trazarRectanguloRedondeado(ctx, x, y, cellW, cellH, cornerRadius);
+                    ctx.clip();
+
+                    let radialGrad;
+                    if (typeof ctx.createConicGradient === 'function') {
+                        radialGrad = ctx.createConicGradient(0.4, cx, cy);
+                        radialGrad.addColorStop(0.00, '#FFFBEB');
+                        radialGrad.addColorStop(0.14, '#F59E0B');
+                        radialGrad.addColorStop(0.28, '#FEF3C7');
+                        radialGrad.addColorStop(0.45, '#B45309');
+                        radialGrad.addColorStop(0.62, '#FDE68A');
+                        radialGrad.addColorStop(0.78, '#D97706');
+                        radialGrad.addColorStop(0.90, '#FFFBEB');
+                        radialGrad.addColorStop(1.00, '#FFFBEB');
+                    } else {
+                        const maxR = Math.hypot(cellW, cellH) * 0.6;
+                        radialGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR);
+                        radialGrad.addColorStop(0, '#FFFBEB');
+                        radialGrad.addColorStop(0.45, '#FBBF24');
+                        radialGrad.addColorStop(1, '#92400E');
+                    }
+
+                    ctx.fillStyle = radialGrad;
+                    ctx.fillRect(x, y, cellW, cellH);
+
+                    const centroBrillo = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(cellW, cellH) * 0.45);
+                    centroBrillo.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+                    centroBrillo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = centroBrillo;
+                    ctx.fillRect(x, y, cellW, cellH);
+
+                    ctx.restore();
+
+                    ctx.save();
+                    trazarRectanguloRedondeado(ctx, x, y, cellW, cellH, cornerRadius);
+                    ctx.strokeStyle = 'rgba(120, 53, 15, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+
         function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨', umbralAutoDesvanecer = null) {
             const canvas = document.getElementById(canvasId);
             if(!canvas) return;
@@ -994,16 +1087,27 @@
             canvas.width = width;
             canvas.height = height;
 
-            const grad = ctx.createLinearGradient(0, 0, width, height);
-            grad.addColorStop(0, '#F59E0B');
-            grad.addColorStop(0.5, '#FCD34D');
-            grad.addColorStop(1, '#D97706');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'source-over';
+            dibujarTexturaDoradaRadial(ctx, width, height);
 
-            ctx.fillStyle = '#78350F';
-            const tamFuente = Math.max(12, Math.min(15, Math.floor(width / 22)));
+            const tamFuente = Math.max(11, Math.min(14, Math.floor(width / 23)));
             ctx.font = `bold ${tamFuente}px Plus Jakarta Sans, sans-serif`;
+            const textoAncho = ctx.measureText(textoCapa).width;
+            const pillW = Math.min(width - 20, textoAncho + 24);
+            const pillH = tamFuente + 14;
+            const pillX = (width - pillW) / 2;
+            const pillY = (height - pillH) / 2;
+
+            ctx.save();
+            trazarRectanguloRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+            ctx.fillStyle = 'rgba(28, 15, 4, 0.78)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(254, 243, 199, 0.65)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#FEF3C7';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(textoCapa, width / 2, height / 2);
@@ -1062,11 +1166,11 @@
 
             canvas.addEventListener('mousedown', (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
             canvas.addEventListener('mousemove', (e) => { if (isDrawing) { const p = getPos(e); scratch(p.x, p.y); } });
-            canvas.addEventListener('mouseup', () => isDrawing = false);
+            window.addEventListener('mouseup', () => isDrawing = false);
 
             canvas.addEventListener('touchstart', (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, {passive: true});
             canvas.addEventListener('touchmove', (e) => { if (isDrawing) { const p = getPos(e); scratch(p.x, p.y); } }, {passive: true});
-            canvas.addEventListener('touchend', () => isDrawing = false);
+            window.addEventListener('touchend', () => isDrawing = false);
         }
 
         function reclamarPremio(remitente, premio) {
