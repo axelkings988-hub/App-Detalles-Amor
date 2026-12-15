@@ -948,7 +948,7 @@
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
                         <p class="text-xs font-extrabold text-amber-300">🎵 Nota de Voz Recibida (Máx. ${LIMITE_AUDIO_SEGUNDOS}s)</p>
-                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% para desbloquear tu audio ✨</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca con tu dedo para desbloquear tu audio ✨</p>
                         <div class="scratch-container relative w-full h-20 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300/50 shadow-xl bg-black/55 flex items-center justify-center px-3">
                             <audio id="audioSorpresa" controls class="w-full shadow-lg rounded-xl z-0">
                                 <source src="${data.contenidoSorpresa}" type="audio/mp3">
@@ -959,45 +959,44 @@
                     </div>`;
                 setTimeout(() => {
                     configurarLimiteAudio(document.getElementById('audioSorpresa'), LIMITE_AUDIO_SEGUNDOS);
-                    initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨', 0.70);
+                    initScratchSurface('scratchAudioCanvas', '✨ RASCA PARA ESCUCHAR ✨', null);
                 }, 100);
             } else if(data.tipoSorpresa === 'foto') {
                 container.innerHTML = `
                     <div class="tarjeta-revelacion p-3 rounded-3xl w-full space-y-2">
                         <p class="text-xs font-extrabold text-amber-300">🖼️ Foto Secreta Revelada</p>
-                        <p class="text-[11px] text-slate-200 italic">✨ Rasca un 70% de la imagen para descubrirla ✨</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca la imagen con tu dedo para descubrirla ✨</p>
                         <div class="scratch-container relative w-64 h-72 mx-auto rounded-2xl overflow-hidden border border-slate-300/40 shadow-xl bg-black/55">
                             <img id="fotoSorpresaImg" src="${data.contenidoSorpresa}" class="w-full h-full object-cover rounded-2xl block z-0">
                             <canvas id="scratchFotoCanvas" class="scratch-canvas"></canvas>
                         </div>
                     </div>`;
-                setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', 0.70), 120);
+                setTimeout(() => initScratchSurface('scratchFotoCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 120);
             } else if(data.tipoSorpresa === 'cupon') {
-    const imagenBoleto = obtenerDisenoCuponAleatorio();
-    container.innerHTML = `
-        <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
-            <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
-            <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
-            
-            <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden border-2 border-dashed border-amber-200/80 shadow-xl" style="background: linear-gradient(135deg, #92400E 0%, #F59E0B 35%, #FEF3C7 50%, #D97706 72%, #78350F 100%);">
-                ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="relative w-full h-full object-fill z-[2] pointer-events-none select-none">` : ``}
-                <div class="absolute inset-0 z-[5] flex items-center justify-center px-6 text-center pointer-events-none select-none">
-                    <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.92), 0 0 2px rgba(255,255,255,0.88);" class="text-sm sm:text-base font-bold text-black leading-snug">
-                        ${data.contenidoSorpresa}
-                    </span>
-                </div>
-                <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
-            </div>
+                const imagenBoleto = obtenerDisenoCuponAleatorio();
+                container.innerHTML = `
+                    <div class="tarjeta-revelacion p-4 rounded-3xl space-y-3">
+                        <p class="text-xs font-extrabold text-amber-300">🎟️ ¡Premio Desbloqueado!</p>
+                        <p class="text-[11px] text-slate-200 italic">✨ Rasca el recuadro con tu dedo para ver tu premio ✨</p>
+                        
+                        <div class="scratch-container relative w-full h-48 rounded-2xl overflow-hidden border-2 border-dashed border-amber-200/80 shadow-xl" style="background: linear-gradient(135deg, #92400E 0%, #F59E0B 35%, #FEF3C7 50%, #D97706 72%, #78350F 100%);">
+                            ${imagenBoleto ? `<img src="${imagenBoleto}" alt="Diseño de cupón" class="relative w-full h-full object-fill z-[2] pointer-events-none select-none">` : ``}
+                            <div class="absolute inset-0 z-[5] flex items-center justify-center px-6 text-center pointer-events-none select-none">
+                                <span style="font-family: 'Fredoka', sans-serif; text-shadow: 0 1px 4px rgba(255,255,255,0.92), 0 0 2px rgba(255,255,255,0.88);" class="text-sm sm:text-base font-bold text-black leading-snug">
+                                    ${data.contenidoSorpresa}
+                                </span>
+                            </div>
+                            <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+                        </div>
 
-            <button onclick="reclamarPremio('${data.de}', '${data.contenidoSorpresa}')" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs border border-emerald-300/30 shadow-lg transition-all active:scale-95">
-                🎁 Reclamar Premio (Enviar a WhatsApp)
-            </button>
-        </div>
-    `;
+                        <button onclick="reclamarPremio('${data.de}', '${data.contenidoSorpresa}')" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs border border-emerald-300/30 shadow-lg transition-all active:scale-95">
+                            🎁 Reclamar Premio (Enviar a WhatsApp)
+                        </button>
+                    </div>
+                `;
 
-    setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
-}
-
+                setTimeout(() => initScratchSurface('scratchCanvas', '✨ RASCA AQUÍ CON TU DEDO ✨', null), 100);
+            }
 
             if(typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
@@ -1071,7 +1070,7 @@
             }
         }
 
-        function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨', umbralAutoDesvanecer = null) {
+        function initScratchSurface(canvasId, textoCapa = '✨ RASCA AQUÍ CON TU DEDO ✨', _umbralIgnorado = null) {
             const canvas = document.getElementById(canvasId);
             if(!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -1108,39 +1107,12 @@
             ctx.fillText(textoCapa, width / 2, height / 2);
 
             let isDrawing = false;
-            let desbloqueado = false;
-
-            function comprobarUmbralDesvanecimiento() {
-                if (desbloqueado || typeof umbralAutoDesvanecer !== 'number') return;
-                const sampleStep = 10;
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-                let totalMuestras = 0;
-                let transparentes = 0;
-
-                for (let y = 0; y < canvas.height; y += sampleStep) {
-                    for (let x = 0; x < canvas.width; x += sampleStep) {
-                        const idx = (y * canvas.width + x) * 4 + 3;
-                        totalMuestras++;
-                        if (imgData[idx] < 128) transparentes++;
-                    }
-                }
-
-                if (totalMuestras > 0 && (transparentes / totalMuestras) >= umbralAutoDesvanecer) {
-                    desbloqueado = true;
-                    canvas.style.opacity = '0';
-                    canvas.style.pointerEvents = 'none';
-                    setTimeout(() => {
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    }, 350);
-                }
-            }
 
             function scratch(x, y) {
                 ctx.globalCompositeOperation = 'destination-out';
                 ctx.beginPath();
                 ctx.arc(x, y, 24, 0, Math.PI * 2, false);
                 ctx.fill();
-                comprobarUmbralDesvanecimiento();
             }
 
             function getPos(e) {
