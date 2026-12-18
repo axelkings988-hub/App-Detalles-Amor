@@ -89,18 +89,26 @@
             transform-origin: 50% 82%;
         }
 
-        /* Capa mágica de fondo (solo visible cuando el árbol está revelado) */
+        /* Capa mágica de fondo: entre el difuminado (10) y el marco/árbol (15/20) */
         #magicFxContainer {
             position: absolute;
             inset: 0;
             pointer-events: none;
             overflow: hidden;
             opacity: 0;
-            transition: opacity 0.85s ease;
-            z-index: 16;
+            transition: opacity 0.45s ease;
+            z-index: 14;
         }
         body.tree-revealed #magicFxContainer {
             opacity: 1;
+        }
+        body.tree-revealed .tree-frame-shell > .relative.bg-christmas-900\/35 {
+            background: rgba(11, 34, 23, 0.14);
+        }
+        #magicFxContainer.fx-burst-restart .bokeh-orb,
+        #magicFxContainer.fx-burst-restart .flake-crystal,
+        #magicFxContainer.fx-burst-restart .sparkle-star {
+            animation-name: none;
         }
 
         .bokeh-orb {
@@ -111,30 +119,29 @@
             will-change: transform, opacity;
         }
         @keyframes bokehFall {
-            0%   { transform: translate3d(0, -14%, 0) scale(0.85); opacity: 0; }
-            18%  { opacity: 0.78; }
-            82%  { opacity: 0.65; }
-            100% { transform: translate3d(24px, 114%, 0) scale(1.15); opacity: 0; }
+            0%   { transform: translate3d(0, -10%, 0) scale(0.85); opacity: 0; }
+            15%  { opacity: 0.78; }
+            85%  { opacity: 0.65; }
+            100% { transform: translate3d(var(--drift-x, 24px), 115%, 0) scale(1.15); opacity: 0; }
         }
 
         .flake-crystal {
             position: absolute;
-            color: rgba(255, 255, 255, 0.78);
+            color: rgba(255, 255, 255, 0.82);
             filter: none;
             text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
             animation: crystalFall linear infinite;
             will-change: transform;
         }
         @keyframes crystalFall {
-            0%   { transform: translate3d(0, -14%, 0) rotate(0deg); opacity: 0; }
-            12%  { opacity: 0.82; }
-            88%  { opacity: 0.72; }
-            100% { transform: translate3d(-26px, 114%, 0) rotate(260deg); opacity: 0; }
+            0%   { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+            12%  { opacity: 0.86; }
+            88%  { opacity: 0.75; }
+            100% { transform: translate3d(var(--drift-x, -26px), 115%, 0) rotate(260deg); opacity: 0; }
         }
 
         .sparkle-star {
             position: absolute;
-            transform: translate(-50%, -50%);
             animation: sparkleFall linear infinite;
             will-change: transform, opacity;
         }
@@ -151,11 +158,11 @@
         .sparkle-star::before { width: 100%; height: 2.2px; }
         .sparkle-star::after  { width: 2.2px; height: 100%; }
         @keyframes sparkleFall {
-            0%   { transform: translate3d(0, -14%, 0) scale(0.65) rotate(0deg); opacity: 0; }
-            18%  { opacity: 1; }
-            50%  { transform: translate3d(10px, 50%, 0) scale(1.22) rotate(45deg); opacity: 0.95; }
+            0%   { transform: translate3d(0, -10%, 0) scale(0.7) rotate(0deg); opacity: 0; }
+            20%  { opacity: 1; }
+            50%  { transform: translate3d(calc(var(--drift-x, 18px) * 0.5), 52%, 0) scale(1.22) rotate(45deg); opacity: 0.95; }
             85%  { opacity: 0.8; }
-            100% { transform: translate3d(18px, 114%, 0) scale(0.75) rotate(90deg); opacity: 0; }
+            100% { transform: translate3d(var(--drift-x, 18px), 115%, 0) scale(0.75) rotate(90deg); opacity: 0; }
         }
 
         /* Resplandor radial suave detrás de la copa del pino */
@@ -626,7 +633,6 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             initMusica();
-            initMagicBackgroundFx();
             const queryParams = new URLSearchParams(window.location.search);
             const status = (queryParams.get('status') || queryParams.get('collection_status') || '').toLowerCase();
             const collectionId = queryParams.get('collection_id') || queryParams.get('payment_id');
@@ -664,10 +670,12 @@
             }
         });
 
-        function initMagicBackgroundFx() {
+        function initMagicBackgroundFx(restartBurst = false) {
             const container = document.getElementById('magicFxContainer');
-            if (!container || magicFxInitialized) return;
+            if (!container) return;
+            if (magicFxInitialized && !restartBurst) return;
             magicFxInitialized = true;
+            container.innerHTML = '';
 
             const bokehColors = [
                 'rgba(254, 240, 138, 0.62)',
@@ -676,22 +684,23 @@
                 'rgba(255, 255, 255, 0.48)'
             ];
 
-            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo
+            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo más rápido
             for (let i = 0; i < 16; i++) {
                 const orb = document.createElement('div');
                 orb.className = 'bokeh-orb';
                 const size = 22 + Math.random() * 24;
                 orb.style.width = `${size}px`;
                 orb.style.height = `${size}px`;
-                orb.style.left = `${Math.random() * 96}%`;
-                orb.style.top = `${Math.random() * -25}%`;
+                orb.style.left = `${2 + Math.random() * 92}%`;
+                orb.style.top = `-8%`;
+                orb.style.setProperty('--drift-x', `${(Math.random() * 42 - 12).toFixed(1)}px`);
                 orb.style.background = bokehColors[i % bokehColors.length];
-                orb.style.animationDuration = `${8 + Math.random() * 7}s`;
-                orb.style.animationDelay = `${-Math.random() * 10}s`;
+                orb.style.animationDuration = `${4.8 + Math.random() * 3.7}s`;
+                orb.style.animationDelay = restartBurst ? `${(Math.random() * 0.45).toFixed(2)}s` : `${-(Math.random() * 6).toFixed(2)}s`;
                 container.appendChild(orb);
             }
 
-            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia, cayendo
+            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia, cayendo más rápido
             const glyphs = ['❄', '❅', '✳'];
             for (let i = 0; i < 14; i++) {
                 const flake = document.createElement('div');
@@ -700,14 +709,16 @@
                 const size = 20 + Math.random() * 16;
                 flake.style.fontSize = `${size}px`;
                 flake.style.opacity = (0.55 + Math.random() * 0.28).toFixed(2);
-                flake.style.left = `${Math.random() * 96}%`;
-                flake.style.top = `${Math.random() * -25}%`;
-                flake.style.animationDuration = `${7 + Math.random() * 6}s`;
-                flake.style.animationDelay = `${-Math.random() * 9}s`;
+                flake.style.left = `${2 + Math.random() * 92}%`;
+                flake.style.top = `-8%`;
+                orbDrift = `${(-38 + Math.random() * 24).toFixed(1)}px`;
+                flake.style.setProperty('--drift-x', orbDrift);
+                flake.style.animationDuration = `${4.2 + Math.random() * 3.3}s`;
+                flake.style.animationDelay = restartBurst ? `${(Math.random() * 0.35).toFixed(2)}s` : `${-(Math.random() * 5).toFixed(2)}s`;
                 container.appendChild(flake);
             }
 
-            // 3. Destellos de 4 puntas: más cantidad, mezclando chicos, medianos y medianos-grandes, cayendo
+            // 3. Destellos de 4 puntas: más cantidad, mezclando chicos, medianos y medianos-grandes, cayendo más rápido
             const totalSparkles = 26;
             for (let i = 0; i < totalSparkles; i++) {
                 const star = document.createElement('div');
@@ -725,16 +736,19 @@
 
                 star.style.width = `${size}px`;
                 star.style.height = `${size}px`;
-                star.style.left = `${Math.random() * 96}%`;
-                star.style.top = `${Math.random() * -25}%`;
-                star.style.animationDuration = `${5.5 + Math.random() * 6}s`;
-                star.style.animationDelay = `${-Math.random() * 8}s`;
+                star.style.left = `${2 + Math.random() * 92}%`;
+                star.style.top = `-8%`;
+                star.style.setProperty('--drift-x', `${(Math.random() * 36 - 18).toFixed(1)}px`);
+                star.style.animationDuration = `${3.4 + Math.random() * 2.8}s`;
+                star.style.animationDelay = restartBurst ? `${(Math.random() * 0.3).toFixed(2)}s` : `${-(Math.random() * 4).toFixed(2)}s`;
                 container.appendChild(star);
             }
         }
 
         function setMagicFxActive(active) {
-            initMagicBackgroundFx();
+            if (active) {
+                initMagicBackgroundFx(false);
+            }
             document.body.classList.toggle('tree-revealed', active);
             const topStar = document.getElementById('topStar');
             if (topStar) {
@@ -1073,6 +1087,15 @@
             document.getElementById('topStar').classList.remove('text-gold-400');
             document.getElementById('topStar').classList.add('text-white', 'star-active-halo');
             document.getElementById('treeStatusHint').innerText = "✨ ¡Listo para abrir las esferas!";
+
+            const fx = document.getElementById('magicFxContainer');
+            if (fx) {
+                fx.classList.add('fx-burst-restart');
+                void fx.offsetWidth;
+                initMagicBackgroundFx(true);
+                fx.classList.remove('fx-burst-restart');
+            }
+
             setMagicFxActive(true);
             if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
         }
