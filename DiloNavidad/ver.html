@@ -41,7 +41,7 @@
             0% { transform: translateY(-10vh) translateX(0); }
             100% { transform: translateY(110vh) translateX(20px); }
         }
-        .tree-glow { filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.4)); }
+        .tree-glow { filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.35)); }
 
         .create-tree-pill {
             background: rgba(20, 56, 36, 0.72);
@@ -59,7 +59,18 @@
             border: 1px solid rgba(253, 224, 71, 0.85);
             box-shadow: 0 0 20px rgba(251, 191, 36, 0.48), 0 0 8px rgba(253, 224, 71, 0.25);
         }
-        
+
+        .frame-overlay-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0.95;
+        }
+
         .sphere-ornament {
             border-radius: 50%;
             position: relative;
@@ -170,8 +181,11 @@
             </div>
         </div>
 
-        <div class="relative bg-christmas-900/60 backdrop-blur-xl border border-gold-500/20 rounded-3xl p-6 shadow-2xl text-center space-y-6 overflow-hidden">
+        <div class="relative bg-christmas-900/60 backdrop-blur-xl border border-gold-500/20 rounded-3xl p-5 shadow-2xl text-center space-y-5 overflow-hidden">
             
+            <!-- MARCO PNG SUPERPUESTO -->
+            <img src="marco.png" alt="Marco Navideño" class="frame-overlay-img" onerror="this.style.display='none'">
+
             <div id="paywallOverlay" class="hidden absolute inset-0 z-40 bg-christmas-950/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
                 <div class="w-12 h-12 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center text-xl">
                     <i class="fas fa-lock"></i>
@@ -208,28 +222,25 @@
                 <div id="hiddenQrContainer" class="hidden"></div>
             </div>
 
-            <div id="treeContainerWrapper" class="relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4" style="height: 440px;">
+            <div id="treeContainerWrapper" class="relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
                 
                 <div class="absolute top-2 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
                     <i id="topStar" class="fas fa-star text-3xl text-gold-400 transition-all duration-700 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"></i>
                 </div>
                 
-                <svg id="treeSvgElement" viewBox="0 0 200 240" class="w-64 tree-glow transition-all duration-700 absolute top-8" style="height: 340px;">
-                    <polygon points="100,10 170,90 130,90 180,150 140,150 190,210 10,210 60,150 20,150 70,90 30,90" fill="#0A2F20" stroke="#F59E0B" stroke-width="2.5"/>
-                    <path d="M 100 25 Q 135 60 170 90 M 170 90 Q 100 120 30 90 M 30 90 Q 105 150 180 150 M 180 150 Q 95 180 10 210" fill="none" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
-                    <rect x="85" y="210" width="30" height="30" fill="#3E2723"/>
-                </svg>
+                <!-- PINO PNG -->
+                <img id="treeSvgElement" src="pino.png" alt="Árbol de Navidad" class="w-64 tree-glow transition-all duration-700 absolute top-8 object-contain pointer-events-none z-20" style="height: 340px;">
 
                 <div id="neonLightsContainer" class="absolute inset-0 top-8 pointer-events-none z-25" style="height: 340px;"></div>
                 <div id="spheresContainer" class="absolute inset-0 top-8 pointer-events-none z-30" style="height: 340px;"></div>
             </div>
             
-            <p id="treeStatusHint" class="text-xs text-emerald-200/80 italic">
+            <p id="treeStatusHint" class="relative z-20 text-xs text-emerald-200/80 italic">
                 🎄 Toca tu esfera asignada para editarla o ver su contenido.
             </p>
 
             <!-- SECCIÓN DE ACCIONES (SOLO VISIBLE PARA EL CREADOR) -->
-            <div id="shareSection" class="hidden pt-3 border-t border-emerald-500/20 space-y-2">
+            <div id="shareSection" class="relative z-20 hidden pt-3 border-t border-emerald-500/20 space-y-2">
                 <button id="creatorManageBtn" onclick="openCreatorManageModal()" class="hidden w-full py-2.5 bg-amber-600/30 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl hover:bg-amber-600/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <i class="fas fa-users-cog"></i> Editar Datos / Agregar Nombres (<span id="creatorCountDisplay">0</span>/<span id="creatorLimitDisplay">5</span>)
                 </button>
@@ -492,7 +503,7 @@
                 document.getElementById('loaderSpinner').classList.add('hidden');
                 document.getElementById('loadingText').innerHTML = `
                     <span class="text-red-400 font-bold block mb-2">⚠️ Enlace incompleto.</span>
-                    <a href="index.html" class="inline-block px-4 py-2 bg-gold-500 text-christmas-950 font-bold text-xs rounded-xl">Ir a Proyectos</a>
+                    <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" class="inline-block px-4 py-2 bg-gold-500 text-christmas-950 font-bold text-xs rounded-xl">Ir a Proyectos</a>
                 `;
             } else {
                 cargarDatosArbol();
@@ -524,7 +535,7 @@
                     document.getElementById('loaderSpinner').classList.add('hidden');
                     document.getElementById('loadingText').innerHTML = `
                         <span class="text-red-400 font-bold block mb-2">⚠️ Este árbol ya no existe.</span>
-                        <a href="index.html" class="inline-block px-4 py-2 bg-gold-500 text-christmas-950 font-bold text-xs rounded-xl">Crear Árbol</a>
+                        <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" class="inline-block px-4 py-2 bg-gold-500 text-christmas-950 font-bold text-xs rounded-xl">Crear Árbol</a>
                     `;
                 }
             });
