@@ -532,6 +532,18 @@
         const AUDIO_URL_SUPABASE = "https://wqeesqlpgredszsmjcvx.supabase.co/storage/v1/object/public/Audio/Audio%20Navidad.mp3";
 
         let isMusicPlaying = false;
+        let audioUnlockedByGesture = false;
+
+        function setMusicButtonState(playing, needsTap = false) {
+            const btn = document.getElementById('playMusicBtn');
+            if (!btn) return;
+            btn.innerHTML = playing
+                ? `<i class="fas fa-pause text-xs"></i>`
+                : `<i class="fas fa-play text-xs"></i>`;
+            btn.classList.toggle('ring-2', needsTap && !playing);
+            btn.classList.toggle('ring-amber-300', needsTap && !playing);
+            btn.classList.toggle('animate-pulse', needsTap && !playing);
+        }
 
         function initMusica() {
             const audio = document.getElementById('bgAudio');
@@ -541,27 +553,45 @@
 
         function togglePlayMusica() {
             const audio = document.getElementById('bgAudio');
-            const btn = document.getElementById('playMusicBtn');
+            if (!audio) return;
             if (isMusicPlaying) {
                 audio.pause();
                 isMusicPlaying = false;
-                btn.innerHTML = `<i class="fas fa-play text-xs"></i>`;
+                setMusicButtonState(false, false);
             } else {
                 audio.play().then(() => {
                     isMusicPlaying = true;
-                    btn.innerHTML = `<i class="fas fa-pause text-xs"></i>`;
-                }).catch(e => console.log("Audio play restricted:", e));
+                    audioUnlockedByGesture = true;
+                    setMusicButtonState(true, false);
+                }).catch(e => {
+                    console.log("Audio play restricted:", e);
+                    setMusicButtonState(false, true);
+                });
             }
         }
 
         function autoPlayOnUnlock() {
             const audio = document.getElementById('bgAudio');
-            if (!isMusicPlaying) {
-                audio.play().then(() => {
-                    isMusicPlaying = true;
-                    document.getElementById('playMusicBtn').innerHTML = `<i class="fas fa-pause text-xs"></i>`;
-                }).catch(e => console.log("Autoplay blocked by browser:", e));
-            }
+            if (!audio || isMusicPlaying) return;
+            audio.play().then(() => {
+                isMusicPlaying = true;
+                audioUnlockedByGesture = true;
+                setMusicButtonState(true, false);
+            }).catch(() => {
+                setMusicButtonState(false, true);
+                if (!audioUnlockedByGesture) {
+                    const unlockOnce = () => {
+                        if (isMusicPlaying) return;
+                        audio.play().then(() => {
+                            isMusicPlaying = true;
+                            audioUnlockedByGesture = true;
+                            setMusicButtonState(true, false);
+                        }).catch(() => {});
+                    };
+                    document.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+                    document.addEventListener('keydown', unlockOnce, { once: true });
+                }
+            });
         }
     </script>
 
@@ -687,7 +717,7 @@
                 'rgba(255, 255, 255, 0.48)'
             ];
 
-            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo por toda la pantalla
+            // 1. Luces bokeh difuminadas (velocidad media)
             for (let i = 0; i < 18; i++) {
                 const orb = document.createElement('div');
                 orb.className = 'bokeh-orb';
@@ -698,12 +728,12 @@
                 orb.style.top = `-6vh`;
                 orb.style.setProperty('--drift-x', `${(Math.random() * 44 - 14).toFixed(1)}px`);
                 orb.style.background = bokehColors[i % bokehColors.length];
-                orb.style.animationDuration = `${4.8 + Math.random() * 3.7}s`;
+                orb.style.animationDuration = `${9.0 + Math.random() * 4.5}s`;
                 orb.style.animationDelay = restartBurst ? `${(Math.random() * 0.45).toFixed(2)}s` : `${-(Math.random() * 6).toFixed(2)}s`;
                 container.appendChild(orb);
             }
 
-            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia
+            // 2. Copos cristalinos grandes (velocidad media)
             const glyphs = ['❄', '❅', '✳'];
             for (let i = 0; i < 16; i++) {
                 const flake = document.createElement('div');
@@ -716,12 +746,12 @@
                 flake.style.top = `-6vh`;
                 const orbDrift = `${(-38 + Math.random() * 24).toFixed(1)}px`;
                 flake.style.setProperty('--drift-x', orbDrift);
-                flake.style.animationDuration = `${4.2 + Math.random() * 3.3}s`;
+                flake.style.animationDuration = `${8.0 + Math.random() * 4.0}s`;
                 flake.style.animationDelay = restartBurst ? `${(Math.random() * 0.35).toFixed(2)}s` : `${-(Math.random() * 5).toFixed(2)}s`;
                 container.appendChild(flake);
             }
 
-            // 3. Destellos de 4 puntas: chicos, medianos y medianos-grandes
+            // 3. Destellos de 4 puntas (velocidad media)
             const totalSparkles = 28;
             for (let i = 0; i < totalSparkles; i++) {
                 const star = document.createElement('div');
@@ -742,7 +772,7 @@
                 star.style.left = `${Math.random() * 96}%`;
                 star.style.top = `-6vh`;
                 star.style.setProperty('--drift-x', `${(Math.random() * 36 - 18).toFixed(1)}px`);
-                star.style.animationDuration = `${3.4 + Math.random() * 2.8}s`;
+                star.style.animationDuration = `${6.8 + Math.random() * 3.7}s`;
                 star.style.animationDelay = restartBurst ? `${(Math.random() * 0.3).toFixed(2)}s` : `${-(Math.random() * 4).toFixed(2)}s`;
                 container.appendChild(star);
             }
