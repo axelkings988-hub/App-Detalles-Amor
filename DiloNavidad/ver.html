@@ -89,6 +89,132 @@
             transform-origin: 50% 82%;
         }
 
+        /* Capa mágica de fondo (solo visible cuando el árbol está revelado) */
+        #magicFxContainer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.85s ease;
+            z-index: 12;
+        }
+        body.tree-revealed #magicFxContainer {
+            opacity: 1;
+        }
+
+        .bokeh-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(6px);
+            animation: bokehFall linear infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes bokehFall {
+            0% { transform: translate3d(0, -12%, 0) scale(0.85); opacity: 0; }
+            15% { opacity: 0.65; }
+            85% { opacity: 0.55; }
+            100% { transform: translate3d(18px, 112%, 0) scale(1.15); opacity: 0; }
+        }
+
+        .flake-crystal {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.84);
+            text-shadow: 0 0 7px rgba(255, 255, 255, 0.6);
+            animation: crystalFall linear infinite;
+            will-change: transform;
+        }
+        @keyframes crystalFall {
+            0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+            12% { opacity: 0.92; }
+            100% { transform: translate3d(-16px, 112%, 0) rotate(220deg); opacity: 0; }
+        }
+
+        .sparkle-star {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            transform: translate(-50%, -50%) scale(0);
+            animation: sparklePulse ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .sparkle-star::before,
+        .sparkle-star::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, #fffbeb 0%, rgba(251, 191, 36, 0.88) 45%, transparent 75%);
+            border-radius: 999px;
+        }
+        .sparkle-star::before { width: 100%; height: 2px; }
+        .sparkle-star::after  { width: 2px; height: 100%; }
+        @keyframes sparklePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.25) rotate(45deg); opacity: 1; }
+        }
+
+        /* Resplandor radial suave detrás de la copa del pino */
+        .crown-radial-glow {
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            width: 340px;
+            height: 340px;
+            transform: translate(-50%, -50%) scale(0.88);
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(254, 240, 138, 0.34) 0%,
+                rgba(251, 191, 36, 0.18) 38%,
+                rgba(16, 185, 129, 0.08) 60%,
+                rgba(5, 19, 13, 0) 76%
+            );
+            filter: blur(14px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+        body.tree-revealed .crown-radial-glow {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.06);
+            animation: crownGlowPulse 3.6s ease-in-out infinite;
+        }
+        @keyframes crownGlowPulse {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1.02);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.14);
+                opacity: 1;
+            }
+        }
+
+        /* Mayor resplandor y pulso en la estrella superior */
+        #topStar.star-active-halo {
+            color: #FEF9C3;
+            animation: starHaloPulse 2.1s ease-in-out infinite;
+        }
+        @keyframes starHaloPulse {
+            0%, 100% {
+                transform: scale(1.22);
+                filter:
+                    drop-shadow(0 0 12px rgba(254, 249, 195, 1))
+                    drop-shadow(0 0 28px rgba(251, 191, 36, 0.95))
+                    drop-shadow(0 0 48px rgba(245, 158, 11, 0.7));
+            }
+            50% {
+                transform: scale(1.38);
+                filter:
+                    drop-shadow(0 0 18px rgba(255, 255, 255, 1))
+                    drop-shadow(0 0 40px rgba(254, 240, 138, 1))
+                    drop-shadow(0 0 68px rgba(245, 158, 11, 0.85));
+            }
+        }
+
         .sphere-ornament {
             border-radius: 50%;
             position: relative;
@@ -183,6 +309,8 @@
         <div class="tree-frame-shell shadow-2xl text-center space-y-4">
             <!-- MARCO PNG SUPERPUESTO -->
             <img src="marco.png" alt="Marco Navideño" class="frame-overlay-img" onerror="this.style.display='none'">
+            <!-- EFECTOS MÁGICOS DE FONDO (SOLO AL REVELAR) -->
+            <div id="magicFxContainer" aria-hidden="true"></div>
 
             <div id="topBarControls" class="relative z-30 flex items-center justify-between px-2">
                 <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" id="createTreeBtn" class="create-tree-pill rounded-full px-3.5 py-1.5 text-xs text-amber-300 font-semibold flex items-center gap-1.5 backdrop-blur-md">
@@ -238,10 +366,11 @@
                         </div>
                     </div>
 
-                                    <div id="hiddenQrContainer" class="hidden"></div>
+                    <div id="hiddenQrContainer" class="hidden"></div>
                 </div>
 
                 <div id="treeContainerWrapper" class="relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
+                    <div id="crownRadialGlow" class="crown-radial-glow" aria-hidden="true"></div>
                     
                     <div class="absolute top-5 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
                         <i id="topStar" class="fas fa-star text-3xl text-gold-400 transition-all duration-700 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"></i>
@@ -257,7 +386,6 @@
                 <p id="treeStatusHint" class="relative z-20 text-xs text-emerald-200/80 italic">
                     🎄 Toca tu esfera asignada para editarla o ver su contenido.
                 </p>
-
 
                 <!-- SECCIÓN DE ACCIONES (SOLO VISIBLE PARA EL CREADOR) -->
                 <div id="shareSection" class="relative z-20 hidden pt-3 border-t border-emerald-500/20 space-y-2">
@@ -482,6 +610,7 @@
         let mediaRecorder = null;
         let audioChunks = [];
         let recordTimer = null;
+        let magicFxInitialized = false;
 
         let myDeviceId = localStorage.getItem(`device_id_${window.location.pathname}`);
         if (!myDeviceId) {
@@ -494,6 +623,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             initMusica();
+            initMagicBackgroundFx();
             const queryParams = new URLSearchParams(window.location.search);
             const status = (queryParams.get('status') || queryParams.get('collection_status') || '').toLowerCase();
             const collectionId = queryParams.get('collection_id') || queryParams.get('payment_id');
@@ -530,6 +660,72 @@
                 cargarDatosArbol();
             }
         });
+
+        function initMagicBackgroundFx() {
+            const container = document.getElementById('magicFxContainer');
+            if (!container || magicFxInitialized) return;
+            magicFxInitialized = true;
+
+            const bokehColors = [
+                'rgba(254, 240, 138, 0.45)',
+                'rgba(251, 191, 36, 0.35)',
+                'rgba(167, 243, 208, 0.28)',
+                'rgba(255, 255, 255, 0.32)'
+            ];
+
+            for (let i = 0; i < 14; i++) {
+                const orb = document.createElement('div');
+                orb.className = 'bokeh-orb';
+                const size = 10 + Math.random() * 18;
+                orb.style.width = `${size}px`;
+                orb.style.height = `${size}px`;
+                orb.style.left = `${Math.random() * 100}%`;
+                orb.style.top = `${Math.random() * -30}%`;
+                orb.style.background = bokehColors[i % bokehColors.length];
+                orb.style.animationDuration = `${9 + Math.random() * 8}s`;
+                orb.style.animationDelay = `${-Math.random() * 10}s`;
+                container.appendChild(orb);
+            }
+
+            const glyphs = ['❄', '❅', '✳'];
+            for (let i = 0; i < 12; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'flake-crystal';
+                flake.textContent = glyphs[i % glyphs.length];
+                flake.style.fontSize = `${9 + Math.random() * 8}px`;
+                flake.style.left = `${Math.random() * 100}%`;
+                flake.style.top = `${Math.random() * -20}%`;
+                flake.style.animationDuration = `${7 + Math.random() * 6}s`;
+                flake.style.animationDelay = `${-Math.random() * 8}s`;
+                container.appendChild(flake);
+            }
+
+            const sparkleCoords = [
+                [16, 22], [84, 20], [22, 42], [79, 38], [14, 62],
+                [86, 58], [28, 76], [74, 78], [50, 14], [62, 28]
+            ];
+            sparkleCoords.forEach(([x, y], idx) => {
+                const star = document.createElement('div');
+                star.className = 'sparkle-star';
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                const scale = 0.65 + (idx % 3) * 0.3;
+                star.style.width = `${14 * scale}px`;
+                star.style.height = `${14 * scale}px`;
+                star.style.animationDuration = `${2.2 + (idx % 4) * 0.7}s`;
+                star.style.animationDelay = `${idx * 0.35}s`;
+                container.appendChild(star);
+            });
+        }
+
+        function setMagicFxActive(active) {
+            initMagicBackgroundFx();
+            document.body.classList.toggle('tree-revealed', active);
+            const topStar = document.getElementById('topStar');
+            if (topStar) {
+                topStar.classList.toggle('star-active-halo', active);
+            }
+        }
 
         function cargarDatosArbol() {
             db.collection("arboles_navidad").doc(docId).onSnapshot((doc) => {
@@ -705,27 +901,29 @@
             const realUnlocked = treeData.pagado === true && now >= targetUnlockDate;
 
             if (realUnlocked || isPreviewMode) {
+                paywallOverlay.classList.add('hidden');
                 if (realUnlocked) {
-                    paywallOverlay.classList.add('hidden');
                     isChristmasUnlocked = true;
                     actualizarBarraSuperior(true);
                     triggerMagicGlow();
                     autoPlayOnUnlock();
                 } else {
-                    paywallOverlay.classList.add('hidden');
                     isChristmasUnlocked = false;
                     actualizarBarraSuperior(false);
+                    setMagicFxActive(true);
                     startCountdown(targetUnlockDate);
                 }
             } else if (treeData.pagado === true) {
                 paywallOverlay.classList.add('hidden');
                 isChristmasUnlocked = false;
                 actualizarBarraSuperior(false);
+                setMagicFxActive(false);
                 startCountdown(targetUnlockDate);
             } else {
                 paywallOverlay.classList.remove('hidden');
                 isChristmasUnlocked = false;
                 actualizarBarraSuperior(false);
+                setMagicFxActive(false);
                 startCountdown(targetUnlockDate);
             }
             renderNeonLights();
@@ -857,8 +1055,10 @@
         function triggerMagicGlow() {
             document.getElementById('countdownBox').innerHTML = `<i class="fas fa-gift text-xs"></i> ¡Árbol Activado y Revelado! ✨`;
             document.getElementById('treeSvgElement').classList.add('animate-pulse');
-            document.getElementById('topStar').classList.add('text-white', 'scale-125');
+            document.getElementById('topStar').classList.remove('text-gold-400');
+            document.getElementById('topStar').classList.add('text-white', 'star-active-halo');
             document.getElementById('treeStatusHint').innerText = "✨ ¡Listo para abrir las esferas!";
+            setMagicFxActive(true);
             if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
         }
 
