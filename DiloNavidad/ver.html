@@ -60,6 +60,15 @@
             box-shadow: 0 0 20px rgba(251, 191, 36, 0.48), 0 0 8px rgba(253, 224, 71, 0.25);
         }
 
+        .tree-frame-shell {
+            position: relative;
+            background: rgba(11, 34, 23, 0.62);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 1.5rem;
+            padding: 2.85rem 1rem 1.35rem;
+            overflow: hidden;
+        }
+
         .frame-overlay-img {
             position: absolute;
             inset: 0;
@@ -69,6 +78,11 @@
             pointer-events: none;
             z-index: 15;
             opacity: 0.95;
+        }
+
+        .tree-stage-zoom {
+            transform: scale(1.12);
+            transform-origin: 50% 85%;
         }
 
         .sphere-ornament {
@@ -162,102 +176,104 @@
             </div>
         </div>
 
-        <div id="topBarControls" class="flex items-center justify-between">
-            <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" id="createTreeBtn" class="create-tree-pill rounded-full px-3.5 py-1.5 text-xs text-amber-300 font-semibold flex items-center gap-1.5 backdrop-blur-md">
-                🎄 Crea tu árbol
-            </a>
-            <button onclick="togglePreviewMode()" id="previewBtn" class="text-[10px] bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-500/40 px-3 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
-                <i class="fas fa-eye"></i> Previsualizar Temporizador
-            </button>
-        </div>
-
-        <div class="text-center space-y-2">
-            <h1 id="treeTitle" class="text-3xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-white">
-                Árbol Navideño
-            </h1>
-            <div id="countdownBox" class="inline-flex items-center gap-2 px-4 py-1.5 bg-christmas-900/90 border border-gold-500/30 rounded-full text-xs text-gold-400 font-mono shadow-lg">
-                <i class="fas fa-clock text-[10px]"></i>
-                <span id="countdownText">Calculando tiempo...</span>
-            </div>
-        </div>
-
-        <div class="relative bg-christmas-900/60 backdrop-blur-xl border border-gold-500/20 rounded-3xl p-5 shadow-2xl text-center space-y-5 overflow-hidden">
-            
+        <div class="tree-frame-shell shadow-2xl text-center space-y-4">
             <!-- MARCO PNG SUPERPUESTO -->
             <img src="marco.png" alt="Marco Navideño" class="frame-overlay-img" onerror="this.style.display='none'">
 
-            <div id="paywallOverlay" class="hidden absolute inset-0 z-40 bg-christmas-950/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
-                <div class="w-12 h-12 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center text-xl">
-                    <i class="fas fa-lock"></i>
+            <div id="topBarControls" class="relative z-30 flex items-center justify-between px-2">
+                <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" id="createTreeBtn" class="create-tree-pill rounded-full px-3.5 py-1.5 text-xs text-amber-300 font-semibold flex items-center gap-1.5 backdrop-blur-md">
+                    🎄 Crea tu árbol
+                </a>
+                <button onclick="togglePreviewMode()" id="previewBtn" class="text-[10px] bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-500/40 px-3 py-1.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-eye"></i> Previsualizar Temporizador
+                </button>
+            </div>
+
+            <div class="relative z-20 text-center space-y-2">
+                <h1 id="treeTitle" class="text-3xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-white">
+                    Árbol Navideño
+                </h1>
+                <div id="countdownBox" class="inline-flex items-center gap-2 px-4 py-1.5 bg-christmas-900/90 border border-gold-500/30 rounded-full text-xs text-gold-400 font-mono shadow-lg">
+                    <i class="fas fa-clock text-[10px]"></i>
+                    <span id="countdownText">Calculando tiempo...</span>
                 </div>
-                <h3 class="text-lg font-serif font-bold text-white">Árbol Bloqueado</h3>
+            </div>
+
+            <div class="relative bg-christmas-900/35 backdrop-blur-sm border border-gold-500/20 rounded-3xl p-4 text-center space-y-5 overflow-hidden z-20">
                 
-                <div id="paqueteInfoCard" class="w-full bg-christmas-900/90 border border-gold-500/40 rounded-2xl p-3 space-y-0.5 shadow">
-                    <p class="text-[10px] text-emerald-300 uppercase tracking-widest font-bold">Paquete Seleccionado</p>
-                    <p id="paqueteNombreTxt" class="text-xs font-serif font-bold text-gold-400">Cargando paquete...</p>
-                    <p id="paquetePrecioTxt" class="text-sm font-bold text-white"></p>
+                <div id="paywallOverlay" class="hidden absolute inset-0 z-40 bg-christmas-950/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center text-xl">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-white">Árbol Bloqueado</h3>
+                    
+                    <div id="paqueteInfoCard" class="w-full bg-christmas-900/90 border border-gold-500/40 rounded-2xl p-3 space-y-0.5 shadow">
+                        <p class="text-[10px] text-emerald-300 uppercase tracking-widest font-bold">Paquete Seleccionado</p>
+                        <p id="paqueteNombreTxt" class="text-xs font-serif font-bold text-gold-400">Cargando paquete...</p>
+                        <p id="paquetePrecioTxt" class="text-sm font-bold text-white"></p>
+                    </div>
+
+                    <p class="text-[11px] text-emerald-200/80 max-w-xs leading-tight">
+                        Realiza tu pago en Mercado Pago para activar el árbol y revelar las esferas interactivas.
+                    </p>
+
+                    <button onclick="procesarPagoMercadoPago()" class="w-full py-3 bg-[#009EE3] hover:bg-[#0082BD] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                        <i class="fas fa-credit-card"></i> Pagar en Mercado Pago
+                    </button>
+
+                    <button onclick="verificarPagoManualComprobante()" class="w-full py-2 bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                        ✨ Ya realicé mi pago, desbloquear ahora
+                    </button>
+
+                    <div class="w-full space-y-1.5 pt-2 border-t border-emerald-500/20">
+                        <div class="flex gap-2">
+                            <input type="text" id="inputCuponRegalo" placeholder="Cupón" class="flex-1 bg-christmas-900 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-gold-500">
+                            <button onclick="canjearCuponRegalo()" class="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-christmas-950 font-bold text-xs rounded-xl cursor-pointer">
+                                Canjear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="hiddenQrContainer" class="hidden"></div>
                 </div>
 
-                <p class="text-[11px] text-emerald-200/80 max-w-xs leading-tight">
-                    Realiza tu pago en Mercado Pago para activar el árbol y revelar las esferas interactivas.
+                <div id="treeContainerWrapper" class="tree-stage-zoom relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
+                    
+                    <div class="absolute top-2 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
+                        <i id="topStar" class="fas fa-star text-3xl text-gold-400 transition-all duration-700 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"></i>
+                    </div>
+                    
+                    <!-- PINO PNG -->
+                    <img id="treeSvgElement" src="pino.png" alt="Árbol de Navidad" class="w-64 tree-glow transition-all duration-700 absolute top-8 object-contain pointer-events-none z-20" style="height: 340px;">
+
+                    <div id="neonLightsContainer" class="absolute inset-0 top-8 pointer-events-none z-25" style="height: 340px;"></div>
+                    <div id="spheresContainer" class="absolute inset-0 top-8 pointer-events-none z-30" style="height: 340px;"></div>
+                </div>
+                
+                <p id="treeStatusHint" class="relative z-20 text-xs text-emerald-200/80 italic">
+                    🎄 Toca tu esfera asignada para editarla o ver su contenido.
                 </p>
 
-                <button onclick="procesarPagoMercadoPago()" class="w-full py-3 bg-[#009EE3] hover:bg-[#0082BD] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-colors">
-                    <i class="fas fa-credit-card"></i> Pagar en Mercado Pago
-                </button>
-
-                <button onclick="verificarPagoManualComprobante()" class="w-full py-2 bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5">
-                    ✨ Ya realicé mi pago, desbloquear ahora
-                </button>
-
-                <div class="w-full space-y-1.5 pt-2 border-t border-emerald-500/20">
+                <!-- SECCIÓN DE ACCIONES (SOLO VISIBLE PARA EL CREADOR) -->
+                <div id="shareSection" class="relative z-20 hidden pt-3 border-t border-emerald-500/20 space-y-2">
+                    <button id="creatorManageBtn" onclick="openCreatorManageModal()" class="hidden w-full py-2.5 bg-amber-600/30 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl hover:bg-amber-600/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-users-cog"></i> Editar Datos / Agregar Nombres (<span id="creatorCountDisplay">0</span>/<span id="creatorLimitDisplay">5</span>)
+                    </button>
+                    
                     <div class="flex gap-2">
-                        <input type="text" id="inputCuponRegalo" placeholder="Cupón" class="flex-1 bg-christmas-900 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-gold-500">
-                        <button onclick="canjearCuponRegalo()" class="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-christmas-950 font-bold text-xs rounded-xl cursor-pointer">
-                            Canjear
+                        <button onclick="copiarEnlaceArbol()" class="flex-1 py-2.5 bg-christmas-950 border border-gold-500/30 text-gold-400 font-bold text-xs rounded-xl hover:bg-christmas-900 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fas fa-copy"></i> Copiar Enlace
+                        </button>
+                        <button onclick="descargarImagenQR()" class="flex-1 py-2.5 bg-gold-500 hover:bg-gold-400 text-christmas-950 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fas fa-download"></i> Descargar QR
                         </button>
                     </div>
+                    <a id="whatsappShareBtn" href="#" target="_blank" class="w-full py-2.5 bg-green-600 hover:bg-green-500 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fab fa-whatsapp"></i> Compartir por WhatsApp
+                    </a>
+
+                    <div id="hiddenQrContainer" class="hidden"></div>
                 </div>
-
-                <div id="hiddenQrContainer" class="hidden"></div>
-            </div>
-
-            <div id="treeContainerWrapper" class="relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
-                
-                <div class="absolute top-2 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
-                    <i id="topStar" class="fas fa-star text-3xl text-gold-400 transition-all duration-700 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"></i>
-                </div>
-                
-                <!-- PINO PNG -->
-                <img id="treeSvgElement" src="pino.png" alt="Árbol de Navidad" class="w-64 tree-glow transition-all duration-700 absolute top-8 object-contain pointer-events-none z-20" style="height: 340px;">
-
-                <div id="neonLightsContainer" class="absolute inset-0 top-8 pointer-events-none z-25" style="height: 340px;"></div>
-                <div id="spheresContainer" class="absolute inset-0 top-8 pointer-events-none z-30" style="height: 340px;"></div>
-            </div>
-            
-            <p id="treeStatusHint" class="relative z-20 text-xs text-emerald-200/80 italic">
-                🎄 Toca tu esfera asignada para editarla o ver su contenido.
-            </p>
-
-            <!-- SECCIÓN DE ACCIONES (SOLO VISIBLE PARA EL CREADOR) -->
-            <div id="shareSection" class="relative z-20 hidden pt-3 border-t border-emerald-500/20 space-y-2">
-                <button id="creatorManageBtn" onclick="openCreatorManageModal()" class="hidden w-full py-2.5 bg-amber-600/30 border border-amber-500/40 text-amber-300 font-bold text-xs rounded-xl hover:bg-amber-600/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fas fa-users-cog"></i> Editar Datos / Agregar Nombres (<span id="creatorCountDisplay">0</span>/<span id="creatorLimitDisplay">5</span>)
-                </button>
-                
-                <div class="flex gap-2">
-                    <button onclick="copiarEnlaceArbol()" class="flex-1 py-2.5 bg-christmas-950 border border-gold-500/30 text-gold-400 font-bold text-xs rounded-xl hover:bg-christmas-900 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-copy"></i> Copiar Enlace
-                    </button>
-                    <button onclick="descargarImagenQR()" class="flex-1 py-2.5 bg-gold-500 hover:bg-gold-400 text-christmas-950 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-download"></i> Descargar QR
-                    </button>
-                </div>
-                <a id="whatsappShareBtn" href="#" target="_blank" class="w-full py-2.5 bg-green-600 hover:bg-green-500 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fab fa-whatsapp"></i> Compartir por WhatsApp
-                </a>
-
-                <div id="hiddenQrContainer" class="hidden"></div>
             </div>
         </div>
     </main>
