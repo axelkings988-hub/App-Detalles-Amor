@@ -89,15 +89,17 @@
             transform-origin: 50% 82%;
         }
 
-        /* Capa mágica de fondo: entre el difuminado (10) y el marco/árbol (15/20) */
+        /* Capa mágica a pantalla completa: por encima del marco (15) y pino (20), debajo de esferas (30) y paywall (40) */
         #magicFxContainer {
-            position: absolute;
+            position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100dvh;
             pointer-events: none;
             overflow: hidden;
             opacity: 0;
             transition: opacity 0.45s ease;
-            z-index: 14;
+            z-index: 28;
         }
         body.tree-revealed #magicFxContainer {
             opacity: 1;
@@ -115,34 +117,35 @@
             position: absolute;
             border-radius: 50%;
             filter: blur(8px);
-            animation: bokehFall linear infinite;
+            animation: bokehFallFull linear infinite;
             will-change: transform, opacity;
         }
-        @keyframes bokehFall {
-            0%   { transform: translate3d(0, -10%, 0) scale(0.85); opacity: 0; }
-            15%  { opacity: 0.78; }
-            85%  { opacity: 0.65; }
-            100% { transform: translate3d(var(--drift-x, 24px), 115%, 0) scale(1.15); opacity: 0; }
+        @keyframes bokehFallFull {
+            0%   { transform: translate3d(0, -12vh, 0) scale(0.85); opacity: 0; }
+            14%  { opacity: 0.72; }
+            86%  { opacity: 0.6; }
+            100% { transform: translate3d(var(--drift-x, 24px), 114vh, 0) scale(1.15); opacity: 0; }
         }
 
         .flake-crystal {
             position: absolute;
-            color: rgba(255, 255, 255, 0.82);
+            color: rgba(255, 255, 255, 0.86);
             filter: none;
-            text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
-            animation: crystalFall linear infinite;
+            text-shadow: 0 0 4px rgba(5, 19, 13, 0.55), 0 0 3px rgba(255, 255, 255, 0.45);
+            animation: crystalFallFull linear infinite;
             will-change: transform;
         }
-        @keyframes crystalFall {
-            0%   { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
-            12%  { opacity: 0.86; }
-            88%  { opacity: 0.75; }
-            100% { transform: translate3d(var(--drift-x, -26px), 115%, 0) rotate(260deg); opacity: 0; }
+        @keyframes crystalFallFull {
+            0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+            12%  { opacity: 0.88; }
+            88%  { opacity: 0.78; }
+            100% { transform: translate3d(var(--drift-x, -26px), 114vh, 0) rotate(260deg); opacity: 0; }
         }
 
         .sparkle-star {
             position: absolute;
-            animation: sparkleFall linear infinite;
+            filter: drop-shadow(0 0 4px rgba(254, 240, 138, 0.65));
+            animation: sparkleFallFull linear infinite;
             will-change: transform, opacity;
         }
         .sparkle-star::before,
@@ -157,12 +160,12 @@
         }
         .sparkle-star::before { width: 100%; height: 2.2px; }
         .sparkle-star::after  { width: 2.2px; height: 100%; }
-        @keyframes sparkleFall {
-            0%   { transform: translate3d(0, -10%, 0) scale(0.7) rotate(0deg); opacity: 0; }
+        @keyframes sparkleFallFull {
+            0%   { transform: translate3d(0, -12vh, 0) scale(0.7) rotate(0deg); opacity: 0; }
             20%  { opacity: 1; }
-            50%  { transform: translate3d(calc(var(--drift-x, 18px) * 0.5), 52%, 0) scale(1.22) rotate(45deg); opacity: 0.95; }
+            50%  { transform: translate3d(calc(var(--drift-x, 18px) * 0.5), 51vh, 0) scale(1.22) rotate(45deg); opacity: 0.95; }
             85%  { opacity: 0.8; }
-            100% { transform: translate3d(var(--drift-x, 18px), 115%, 0) scale(0.75) rotate(90deg); opacity: 0; }
+            100% { transform: translate3d(var(--drift-x, 18px), 114vh, 0) scale(0.75) rotate(90deg); opacity: 0; }
         }
 
         /* Resplandor radial suave detrás de la copa del pino */
@@ -281,6 +284,8 @@
 <body class="antialiased pb-24 px-4 pt-4 relative">
 
     <div id="snowContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+    <!-- EFECTOS MÁGICOS A PANTALLA COMPLETA (SOLO AL REVELAR) -->
+    <div id="magicFxContainer" aria-hidden="true"></div>
 
     <!-- REPRODUCTOR DE MÚSICA FIJO CON AUDIO DE SUPABASE -->
     <div class="fixed bottom-3 left-3 right-3 z-50 max-w-md mx-auto bg-christmas-900/90 backdrop-blur-md border border-gold-500/40 rounded-2xl p-2.5 shadow-2xl flex items-center justify-between gap-2">
@@ -319,8 +324,6 @@
         <div class="tree-frame-shell shadow-2xl text-center space-y-4">
             <!-- MARCO PNG SUPERPUESTO -->
             <img src="marco.png" alt="Marco Navideño" class="frame-overlay-img" onerror="this.style.display='none'">
-            <!-- EFECTOS MÁGICOS DE FONDO (SOLO AL REVELAR) -->
-            <div id="magicFxContainer" aria-hidden="true"></div>
 
             <div id="topBarControls" class="relative z-30 flex items-center justify-between px-2">
                 <a href="https://axelkings988-hub.github.io/App-Detalles-Amor/" id="createTreeBtn" class="create-tree-pill rounded-full px-3.5 py-1.5 text-xs text-amber-300 font-semibold flex items-center gap-1.5 backdrop-blur-md">
@@ -684,42 +687,42 @@
                 'rgba(255, 255, 255, 0.48)'
             ];
 
-            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo más rápido
-            for (let i = 0; i < 16; i++) {
+            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo por toda la pantalla
+            for (let i = 0; i < 18; i++) {
                 const orb = document.createElement('div');
                 orb.className = 'bokeh-orb';
                 const size = 22 + Math.random() * 24;
                 orb.style.width = `${size}px`;
                 orb.style.height = `${size}px`;
-                orb.style.left = `${2 + Math.random() * 92}%`;
-                orb.style.top = `-8%`;
-                orb.style.setProperty('--drift-x', `${(Math.random() * 42 - 12).toFixed(1)}px`);
+                orb.style.left = `${Math.random() * 96}%`;
+                orb.style.top = `-6vh`;
+                orb.style.setProperty('--drift-x', `${(Math.random() * 44 - 14).toFixed(1)}px`);
                 orb.style.background = bokehColors[i % bokehColors.length];
                 orb.style.animationDuration = `${4.8 + Math.random() * 3.7}s`;
                 orb.style.animationDelay = restartBurst ? `${(Math.random() * 0.45).toFixed(2)}s` : `${-(Math.random() * 6).toFixed(2)}s`;
                 container.appendChild(orb);
             }
 
-            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia, cayendo más rápido
+            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia
             const glyphs = ['❄', '❅', '✳'];
-            for (let i = 0; i < 14; i++) {
+            for (let i = 0; i < 16; i++) {
                 const flake = document.createElement('div');
                 flake.className = 'flake-crystal';
                 flake.textContent = glyphs[i % glyphs.length];
                 const size = 20 + Math.random() * 16;
                 flake.style.fontSize = `${size}px`;
                 flake.style.opacity = (0.55 + Math.random() * 0.28).toFixed(2);
-                flake.style.left = `${2 + Math.random() * 92}%`;
-                flake.style.top = `-8%`;
-                orbDrift = `${(-38 + Math.random() * 24).toFixed(1)}px`;
+                flake.style.left = `${Math.random() * 96}%`;
+                flake.style.top = `-6vh`;
+                const orbDrift = `${(-38 + Math.random() * 24).toFixed(1)}px`;
                 flake.style.setProperty('--drift-x', orbDrift);
                 flake.style.animationDuration = `${4.2 + Math.random() * 3.3}s`;
                 flake.style.animationDelay = restartBurst ? `${(Math.random() * 0.35).toFixed(2)}s` : `${-(Math.random() * 5).toFixed(2)}s`;
                 container.appendChild(flake);
             }
 
-            // 3. Destellos de 4 puntas: más cantidad, mezclando chicos, medianos y medianos-grandes, cayendo más rápido
-            const totalSparkles = 26;
+            // 3. Destellos de 4 puntas: chicos, medianos y medianos-grandes
+            const totalSparkles = 28;
             for (let i = 0; i < totalSparkles; i++) {
                 const star = document.createElement('div');
                 star.className = 'sparkle-star';
@@ -736,8 +739,8 @@
 
                 star.style.width = `${size}px`;
                 star.style.height = `${size}px`;
-                star.style.left = `${2 + Math.random() * 92}%`;
-                star.style.top = `-8%`;
+                star.style.left = `${Math.random() * 96}%`;
+                star.style.top = `-6vh`;
                 star.style.setProperty('--drift-x', `${(Math.random() * 36 - 18).toFixed(1)}px`);
                 star.style.animationDuration = `${3.4 + Math.random() * 2.8}s`;
                 star.style.animationDelay = restartBurst ? `${(Math.random() * 0.3).toFixed(2)}s` : `${-(Math.random() * 4).toFixed(2)}s`;
