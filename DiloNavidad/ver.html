@@ -60,6 +60,10 @@
             box-shadow: 0 0 20px rgba(251, 191, 36, 0.48), 0 0 8px rgba(253, 224, 71, 0.25);
         }
 
+        #topBarControls.revealed-bar {
+            justify-content: center;
+        }
+
         .tree-frame-shell {
             position: relative;
             background: rgba(11, 34, 23, 0.62);
@@ -80,9 +84,9 @@
             opacity: 0.95;
         }
 
-        .tree-stage-zoom {
-            transform: scale(1.12);
-            transform-origin: 50% 85%;
+        .pine-only-zoom {
+            transform: scale(1.24);
+            transform-origin: 50% 88%;
         }
 
         .sphere-ornament {
@@ -237,14 +241,14 @@
                     <div id="hiddenQrContainer" class="hidden"></div>
                 </div>
 
-                <div id="treeContainerWrapper" class="tree-stage-zoom relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
+                <div id="treeContainerWrapper" class="relative w-72 mx-auto flex flex-col items-center justify-center transition-all duration-500 pt-4 z-20" style="height: 440px;">
                     
                     <div class="absolute top-2 left-1/2 transform -translate-x-1/2 z-40 flex flex-col items-center pointer-events-none">
                         <i id="topStar" class="fas fa-star text-3xl text-gold-400 transition-all duration-700 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"></i>
                     </div>
                     
                     <!-- PINO PNG -->
-                    <img id="treeSvgElement" src="pino.png" alt="Árbol de Navidad" class="w-64 tree-glow transition-all duration-700 absolute top-8 object-contain pointer-events-none z-20" style="height: 340px;">
+                    <img id="treeSvgElement" src="pino.png" alt="Árbol de Navidad" class="w-64 tree-glow pine-only-zoom transition-all duration-700 absolute top-8 object-contain pointer-events-none z-20" style="height: 340px;">
 
                     <div id="neonLightsContainer" class="absolute inset-0 top-8 pointer-events-none z-25" style="height: 340px;"></div>
                     <div id="spheresContainer" class="absolute inset-0 top-8 pointer-events-none z-30" style="height: 340px;"></div>
@@ -272,7 +276,7 @@
                         <i class="fab fa-whatsapp"></i> Compartir por WhatsApp
                     </a>
 
-                    <div id="hiddenQrContainer" class="hidden"></div>
+                    <div id="shareQrContainer" class="hidden"></div>
                 </div>
             </div>
         </div>
@@ -676,15 +680,18 @@
         }
 
         function actualizarBarraSuperior(esRevelado) {
+            const topBar = document.getElementById('topBarControls');
             const createPill = document.getElementById('createTreeBtn');
             const previewBtn = document.getElementById('previewBtn');
 
-            if (!createPill || !previewBtn) return;
+            if (!topBar || !createPill || !previewBtn) return;
 
             if (esRevelado) {
+                topBar.classList.add('revealed-bar');
                 createPill.classList.add('revealed-pill');
                 previewBtn.classList.add('hidden');
             } else {
+                topBar.classList.remove('revealed-bar');
                 createPill.classList.remove('revealed-pill');
                 previewBtn.classList.remove('hidden');
             }
@@ -784,7 +791,7 @@
         }
 
         function generarQRoculto() {
-            const container = document.getElementById('hiddenQrContainer');
+            const container = document.getElementById('shareQrContainer');
             container.innerHTML = "";
             const currentUrl = window.location.href;
             new QRCode(container, {
@@ -801,7 +808,7 @@
         }
 
         function descargarImagenQR() {
-            const qrCanvas = document.querySelector('#hiddenQrContainer canvas') || document.querySelector('#hiddenQrContainer img');
+            const qrCanvas = document.querySelector('#shareQrContainer canvas') || document.querySelector('#shareQrContainer img');
             if (!qrCanvas) return;
             let imageUrl = qrCanvas.tagName === "CANVAS" ? qrCanvas.toDataURL("image/png") : qrCanvas.src;
             const downloadLink = document.createElement('a');
