@@ -97,7 +97,7 @@
             overflow: hidden;
             opacity: 0;
             transition: opacity 0.85s ease;
-            z-index: 12;
+            z-index: 16;
         }
         body.tree-revealed #magicFxContainer {
             opacity: 1;
@@ -106,36 +106,36 @@
         .bokeh-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(6px);
+            filter: blur(8px);
             animation: bokehFall linear infinite;
             will-change: transform, opacity;
         }
         @keyframes bokehFall {
-            0% { transform: translate3d(0, -12%, 0) scale(0.85); opacity: 0; }
-            15% { opacity: 0.65; }
-            85% { opacity: 0.55; }
-            100% { transform: translate3d(18px, 112%, 0) scale(1.15); opacity: 0; }
+            0%   { transform: translate3d(0, -14%, 0) scale(0.85); opacity: 0; }
+            18%  { opacity: 0.78; }
+            82%  { opacity: 0.65; }
+            100% { transform: translate3d(24px, 114%, 0) scale(1.15); opacity: 0; }
         }
 
         .flake-crystal {
             position: absolute;
-            color: rgba(255, 255, 255, 0.84);
-            text-shadow: 0 0 7px rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.78);
+            filter: none;
+            text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
             animation: crystalFall linear infinite;
             will-change: transform;
         }
         @keyframes crystalFall {
-            0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
-            12% { opacity: 0.92; }
-            100% { transform: translate3d(-16px, 112%, 0) rotate(220deg); opacity: 0; }
+            0%   { transform: translate3d(0, -14%, 0) rotate(0deg); opacity: 0; }
+            12%  { opacity: 0.82; }
+            88%  { opacity: 0.72; }
+            100% { transform: translate3d(-26px, 114%, 0) rotate(260deg); opacity: 0; }
         }
 
         .sparkle-star {
             position: absolute;
-            width: 14px;
-            height: 14px;
-            transform: translate(-50%, -50%) scale(0);
-            animation: sparklePulse ease-in-out infinite;
+            transform: translate(-50%, -50%);
+            animation: sparkleFall linear infinite;
             will-change: transform, opacity;
         }
         .sparkle-star::before,
@@ -145,14 +145,17 @@
             left: 50%;
             top: 50%;
             transform: translate(-50%, -50%);
-            background: radial-gradient(circle, #fffbeb 0%, rgba(251, 191, 36, 0.88) 45%, transparent 75%);
+            background: radial-gradient(circle, #ffffff 0%, rgba(254, 240, 138, 0.95) 45%, transparent 78%);
             border-radius: 999px;
         }
-        .sparkle-star::before { width: 100%; height: 2px; }
-        .sparkle-star::after  { width: 2px; height: 100%; }
-        @keyframes sparklePulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
-            50% { transform: translate(-50%, -50%) scale(1.25) rotate(45deg); opacity: 1; }
+        .sparkle-star::before { width: 100%; height: 2.2px; }
+        .sparkle-star::after  { width: 2.2px; height: 100%; }
+        @keyframes sparkleFall {
+            0%   { transform: translate3d(0, -14%, 0) scale(0.65) rotate(0deg); opacity: 0; }
+            18%  { opacity: 1; }
+            50%  { transform: translate3d(10px, 50%, 0) scale(1.22) rotate(45deg); opacity: 0.95; }
+            85%  { opacity: 0.8; }
+            100% { transform: translate3d(18px, 114%, 0) scale(0.75) rotate(90deg); opacity: 0; }
         }
 
         /* Resplandor radial suave detrás de la copa del pino */
@@ -667,55 +670,67 @@
             magicFxInitialized = true;
 
             const bokehColors = [
-                'rgba(254, 240, 138, 0.45)',
-                'rgba(251, 191, 36, 0.35)',
-                'rgba(167, 243, 208, 0.28)',
-                'rgba(255, 255, 255, 0.32)'
+                'rgba(254, 240, 138, 0.62)',
+                'rgba(251, 191, 36, 0.52)',
+                'rgba(167, 243, 208, 0.42)',
+                'rgba(255, 255, 255, 0.48)'
             ];
 
-            for (let i = 0; i < 14; i++) {
+            // 1. Luces bokeh difuminadas (tamaño mediano variado) cayendo
+            for (let i = 0; i < 16; i++) {
                 const orb = document.createElement('div');
                 orb.className = 'bokeh-orb';
-                const size = 10 + Math.random() * 18;
+                const size = 22 + Math.random() * 24;
                 orb.style.width = `${size}px`;
                 orb.style.height = `${size}px`;
-                orb.style.left = `${Math.random() * 100}%`;
-                orb.style.top = `${Math.random() * -30}%`;
+                orb.style.left = `${Math.random() * 96}%`;
+                orb.style.top = `${Math.random() * -25}%`;
                 orb.style.background = bokehColors[i % bokehColors.length];
-                orb.style.animationDuration = `${9 + Math.random() * 8}s`;
+                orb.style.animationDuration = `${8 + Math.random() * 7}s`;
                 orb.style.animationDelay = `${-Math.random() * 10}s`;
                 container.appendChild(orb);
             }
 
+            // 2. Copos cristalinos grandes, sin difuminado y con ligera transparencia, cayendo
             const glyphs = ['❄', '❅', '✳'];
-            for (let i = 0; i < 12; i++) {
+            for (let i = 0; i < 14; i++) {
                 const flake = document.createElement('div');
                 flake.className = 'flake-crystal';
                 flake.textContent = glyphs[i % glyphs.length];
-                flake.style.fontSize = `${9 + Math.random() * 8}px`;
-                flake.style.left = `${Math.random() * 100}%`;
-                flake.style.top = `${Math.random() * -20}%`;
+                const size = 20 + Math.random() * 16;
+                flake.style.fontSize = `${size}px`;
+                flake.style.opacity = (0.55 + Math.random() * 0.28).toFixed(2);
+                flake.style.left = `${Math.random() * 96}%`;
+                flake.style.top = `${Math.random() * -25}%`;
                 flake.style.animationDuration = `${7 + Math.random() * 6}s`;
-                flake.style.animationDelay = `${-Math.random() * 8}s`;
+                flake.style.animationDelay = `${-Math.random() * 9}s`;
                 container.appendChild(flake);
             }
 
-            const sparkleCoords = [
-                [16, 22], [84, 20], [22, 42], [79, 38], [14, 62],
-                [86, 58], [28, 76], [74, 78], [50, 14], [62, 28]
-            ];
-            sparkleCoords.forEach(([x, y], idx) => {
+            // 3. Destellos de 4 puntas: más cantidad, mezclando chicos, medianos y medianos-grandes, cayendo
+            const totalSparkles = 26;
+            for (let i = 0; i < totalSparkles; i++) {
                 const star = document.createElement('div');
                 star.className = 'sparkle-star';
-                star.style.left = `${x}%`;
-                star.style.top = `${y}%`;
-                const scale = 0.65 + (idx % 3) * 0.3;
-                star.style.width = `${14 * scale}px`;
-                star.style.height = `${14 * scale}px`;
-                star.style.animationDuration = `${2.2 + (idx % 4) * 0.7}s`;
-                star.style.animationDelay = `${idx * 0.35}s`;
+
+                const bucket = i % 3;
+                let size;
+                if (bucket === 0) {
+                    size = 9 + Math.random() * 5;
+                } else if (bucket === 1) {
+                    size = 16 + Math.random() * 6;
+                } else {
+                    size = 24 + Math.random() * 8;
+                }
+
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 96}%`;
+                star.style.top = `${Math.random() * -25}%`;
+                star.style.animationDuration = `${5.5 + Math.random() * 6}s`;
+                star.style.animationDelay = `${-Math.random() * 8}s`;
                 container.appendChild(star);
-            });
+            }
         }
 
         function setMagicFxActive(active) {
