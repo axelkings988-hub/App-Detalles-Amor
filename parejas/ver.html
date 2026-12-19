@@ -48,19 +48,35 @@
             backdrop-filter: blur(12px);
         }
 
-        /* Apilamiento vertical tipo baraja */
+        /* Apilamiento vertical tipo baraja + topes suaves */
         .stack-wrapper {
             display: flex;
             flex-direction: column;
             gap: 2.25rem;
-            padding-bottom: 2.5rem;
+            padding-bottom: 3rem;
+            scroll-snap-type: y proximity;
         }
 
         .stack-card {
             position: sticky;
             top: var(--stack-top, 11.5rem);
             box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
+            scroll-snap-align: start;
+            scroll-margin-top: calc(var(--stack-top, 11.5rem) + 8px);
+            will-change: transform;
         }
+
+        /* Anclaje propio del carrusel */
+        #carouselSection.stack-card {
+            top: var(--stack-top, 11.5rem);
+        }
+
+        /* Aire extra entre Nota de Voz y Contador de Tiempo para que no suban pegados */
+        #loveCounterSection.stack-card {
+            margin-top: 5.5rem;
+        }
+
+        /* Fallback inicial antes de reordenar */
         .stack-card:nth-child(1) { top: calc(var(--stack-top, 11.5rem) + 0px); z-index: 10; }
         .stack-card:nth-child(2) { top: calc(var(--stack-top, 11.5rem) + 6px); z-index: 20; }
         .stack-card:nth-child(3) { top: calc(var(--stack-top, 11.5rem) + 12px); z-index: 30; }
@@ -179,7 +195,7 @@
         </div>
     </section>
 
-    <main id="mainContent" class="hidden opacity-0 transition-opacity duration-1000 z-10 relative pt-44 px-4 max-w-md mx-auto">
+    <main id="mainContent" class="hidden opacity-0 transition-opacity duration-1000 z-10 relative pt-44 pb-28 px-4 max-w-md mx-auto">
         <div class="stack-wrapper">
             <!-- CARRUSEL DE FOTOS -->
             <section id="carouselSection" class="stack-card bg-burgundy-900 border border-rose-500/30 rounded-3xl p-5 space-y-4">
@@ -427,18 +443,30 @@
             const certificadoSec = document.getElementById('printableCertificado');
 
             const rotables = [carruselSec, rascaSec, triviaSec, certificadoSec].filter(Boolean);
-            if (rotables.length < 2) return;
+            if (rotables.length >= 2) {
+                // Mezcla aleatoria (Fisher-Yates)
+                for (let i = rotables.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [rotables[i], rotables[j]] = [rotables[j], rotables[i]];
+                }
 
-            // Mezcla aleatoria (Fisher-Yates)
-            for (let i = rotables.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [rotables[i], rotables[j]] = [rotables[j], rotables[i]];
+                // Inserta primero las 4 secciones aleatorias antes de la sección de mensaje
+                const ancla = document.getElementById('messageSection') || wrapper.firstChild;
+                rotables.forEach((sec) => {
+                    wrapper.insertBefore(sec, ancla);
+                });
             }
 
-            // Inserta primero las 4 secciones aleatorias antes de la sección de mensaje
-            const ancla = document.getElementById('messageSection') || wrapper.firstChild;
-            rotables.forEach((sec) => {
-                wrapper.insertBefore(sec, ancla);
+            // Sincroniza top y z-index tras reordenar (carrusel mantiene su anclaje base)
+            const tarjetasOrdenadas = Array.from(wrapper.querySelectorAll('.stack-card'));
+            tarjetasOrdenadas.forEach((sec, idx) => {
+                if (sec.id === 'carouselSection') {
+                    sec.style.top = 'var(--stack-top, 11.5rem)';
+                } else {
+                    const offset = Math.min(idx * 6, 36);
+                    sec.style.top = `calc(var(--stack-top, 11.5rem) + ${offset}px)`;
+                }
+                sec.style.zIndex = String((idx + 1) * 10);
             });
         }
 
@@ -835,6 +863,73 @@
         }
         function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateCarousel(); }
         function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateCarousel(); }
+
+        (function instalarTopesPorSeccion() {
+            let bloqueado = false;
+            let touchStartY = 0;
+
+            function obtenerSeccionesVisibles() {
+                return Array.from(document.querySelectorAll('.stack-wrapper > .stack-card'))
+                    .filter((sec) => !sec.classList.contains('hidden') && sec.offsetParent !== null);
+            }
+
+            function obtenerOffsetHeader() {
+                const header = document.getElementById('stickyHeader');
+                return header && !header.classList.contains('hidden') ? header.offsetHeight + 14 : 24;
+            }
+
+            function irASeccion(direccion) {
+                const main = document.getElementById('mainContent');
+                if (!main || main.classList.contains('hidden') || bloqueado) return;
+
+                const secciones = obtenerSeccionesVisibles();
+                if (!secciones.length) return;
+
+                const offset = obtenerOffsetHeader();
+                const scrollActual = window.scrollY + offset;
+
+                let indiceActual = 0;
+                secciones.forEach((sec, i) => {
+                    if (sec.offsetTop <= scrollActual + 40) indiceActual = i;
+                });
+
+                const siguienteIndice = Math.max(0, Math.min(secciones.length - 1, indiceActual + direccion));
+                if (siguienteIndice === indiceActual) return;
+
+                bloqueado = true;
+                const destino = Math.max(0, secciones[siguienteIndice].offsetTop - offset);
+                window.scrollTo({ top: destino, behavior: 'smooth' });
+
+                setTimeout(() => {
+                    bloqueado = false;
+                }, 480);
+            }
+
+            window.addEventListener('touchstart', (e) => {
+                if (e.target.closest('#scratchCanvas, input[type="range"], .carousel-track')) {
+                    touchStartY = null;
+                    return;
+                }
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            window.addEventListener('touchend', (e) => {
+                if (touchStartY === null) return;
+                const touchEndY = e.changedTouches[0].clientY;
+                const deltaY = touchStartY - touchEndY;
+                touchStartY = null;
+
+                if (Math.abs(deltaY) < 65) return;
+                irASeccion(deltaY > 0 ? 1 : -1);
+            }, { passive: true });
+
+            window.addEventListener('wheel', (e) => {
+                if (e.target.closest('#scratchCanvas, input[type="range"]')) return;
+                if (Math.abs(e.deltaY) < 35) return;
+                e.preventDefault();
+                irASeccion(e.deltaY > 0 ? 1 : -1);
+            }, { passive: false });
+        })();
     </script>
 </body>
 </html>
